@@ -1,0 +1,98 @@
+# Bot Picadas — Control Horario Automatizado
+
+<p align="center">
+  <img src="https://github.com/snolls/Bot-Picadas/raw/main/docs/images/robot.png" alt="Bot Picadas Logo" width="100" />
+</p>
+
+<p align="center">
+  <strong>Automatización inteligente del control horario corporativo</strong><br>
+  Single Sign-On (SSO) vía Microsoft Edge, arquitectura REST ultrarrápida, interfaz web reactiva inspirada en el Pip-Boy 3000 de Fallout y auto-actualizador integrado desde GitHub Releases.
+</p>
+
+---
+
+## 🔒 Seguridad y Configuración del Portal
+
+Por motivos de seguridad y privacidad, **este repositorio no incluye ninguna URL corporativa, cookie ni dato personal**.
+
+Antes del primer uso, configura la URL HTTPS de tu portal de fichaje de una de estas dos formas:
+1. **Desde la interfaz web**: en la pantalla de inicio de sesión, introduce tu `URL del Portal (HTTPS)` (se guarda localmente en `horarios_config.json`, excluido de Git).
+2. **Mediante variable de entorno**:
+   ```powershell
+   $env:PORTAL_URL = "https://portal.tu-empresa.com/usuario/bienvenida.aspx"
+   ```
+
+Medidas de seguridad integradas:
+- Servidor HTTP enlazado estrictamente a `127.0.0.1` (sin exposición en LAN).
+- Protección CORS/CSRF restringida a orígenes `localhost`/`127.0.0.1`.
+- Verificación TLS estricta en todas las peticiones HTTPS.
+- Hook `pre-commit` (`scripts/security_check.py`) que bloquea secretos, cookies, PII o URLs corporativas antes de confirmar cambios.
+
+---
+
+## 📸 Vista de la Interfaz Web Pip-Boy 3000 (`http://127.0.0.1:8090`)
+
+Terminal retrofuturista estilo **RobCo Industries Termlink / Pip-Boy 3000** con curvatura CRT, líneas de escaneo de fósforo animadas, chasis militar y paleta táctica configurable:
+
+![Interfaz Web](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_dashboard.png)
+
+### 🌟 Elementos y Funcionalidades Destacadas (`v1.3.0`):
+1. **Selector de Color Pip-Boy**: 5 temas cromáticos intercambiables mediante LEDs interactivos con persistencia permanente en `localStorage` (Verde, Ámbar, Azul, Blanco, Rojo).
+2. **Audio y SFX Auténticos**: Efectos de sonido originales de Pip-Boy para clics, pestañas y acciones, acompañados de un botón de silencio persistente `[ 🔊 SFX ]` / `[ 🔇 SFX ]`.
+3. **Easter Egg Vault Boy & Mutarachas**: Vault Boy patrullando la base de la terminal y cazando mutarachas radioactivas con su láser VATS (`[ 🪳 VATS ]`).
+4. **Cabecera y Versión**: Indicador de versión activa (`v1.3.0`) con comprobación automática y manual al hacer clic.
+5. **Estado de Sesión SSO**: Identificación activa mediante autenticación única con Microsoft Edge y botón de cierre de sesión.
+6. **Banner de Automatismo**: Información del próximo fichaje programado con botón de cancelación inmediata.
+7. **Monitor de Registro**: Estado actual del fichaje en el portal (`ENTRADA` / `SALIDA`) y hora exacta de registro.
+8. **Fichaje Manual Rápido**: Selector de modalidad (`Cliente`, `Teletrabajo`, `Oficina`) y botones retroiluminados de Entrada y Salida.
+9. **Planificador Semanal Flexible**: Configuración de jornadas continuas o partidas (Tramo 1 mañana, Tramo 2 tarde) con deduplicación anti-doble fichaje.
+10. **Calendario de Festivos y Excepciones**: Marcador visual de días libres, puentes y vacaciones para pausar automáticamente los fichajes.
+11. **Historial y Consola en Vivo**: Registro diario detallado de picadas y consola interactiva de eventos en tiempo real.
+
+---
+
+## ⚙️ Consola de Fondo Autónoma
+
+La aplicación se ejecuta como un servicio independiente en consola Windows (`conhost.exe`) con icono de robot personalizado:
+
+![Consola Servidor](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/consola_servidor.png)
+
+> [!NOTE]
+> **No es necesario mantener abierta la pestaña del navegador**: el planificador interno (`scheduler_worker`) opera en segundo plano dentro de la consola minimizada y fichará a las horas exactas aunque cierres el navegador.
+
+---
+
+## 🔄 Control de Versiones y Auto-Actualización
+
+- **Comprobación automática**: al abrir la web, consulta `https://api.github.com/repos/snolls/Bot-Picadas/releases/latest`.
+- **Reemplazo en caliente**: al pulsar **"Actualizar"**, descarga el binario a `%TEMP%`, sustituye `BotPicadas.exe` mediante script desacoplado y recarga la pestaña automáticamente.
+
+---
+
+## 📜 Historial de Parches y Versiones
+
+Consulta el archivo completo en [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## 💻 Guía Rápida de Comandos CLI
+
+```powershell
+# Iniciar servidor web y abrir navegador
+.\Release\BotPicadas.exe web
+
+# Consultar estado actual y último fichaje por consola (CLI)
+.\Release\BotPicadas.exe status
+
+# Fichaje manual puntual de entrada (CLI)
+.\Release\BotPicadas.exe entrada --tipo Cliente
+
+# Fichaje manual puntual de salida (CLI)
+.\Release\BotPicadas.exe salida
+```
+
+---
+
+## ⚖️ Licencia y Copyright
+
+Copyright © 2026 Alejandro Pérez Soto (`snolls`). Todos los derechos reservados.

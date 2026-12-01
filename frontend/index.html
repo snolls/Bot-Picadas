@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Horario - Pip-Boy 3000</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    /* =========================================================================
+       FALLOUT PIP-BOY 3000 / ROBCO INDUSTRIES TERMLINK DESIGN SYSTEM
+       Phosphor CRT Screen, Raster Scanlines, Military Enclosure, Phosphor Glow
+       ========================================================================= */
+    :root {
+      --pip-green: #1bf857;
+      --pip-dim: #0d802d;
+      --pip-dark: #051a0b;
+      --pip-black: #020904;
+      --pip-amber: #ffb834;
+      --pip-alert: #ff4136;
+      --pip-glow: 0 0 6px rgba(27, 248, 87, 0.65), 0 0 12px rgba(27, 248, 87, 0.35);
+
+      /* RobCo Industrial Cast Enclosure */
+      --chassis-metal: #0d160f;
+      --chassis-dark: #060c07;
+      --chassis-bezel: #253b28;
+      --chassis-highlight: rgba(27, 248, 87, 0.18);
+      --chassis-shadow: rgba(0, 0, 0, 0.9);
+      --groove-inset: #030804;
+
+      /* RobCo Terminal Keys */
+      --key-base: #112214;
+      --key-cap: #172d1b;
+      --key-border: #2e5935;
+      --key-active: #1bf857;
+      --key-accent-green: #1bf857;
+      --key-accent-red: #ff4136;
+      --key-accent-amber: #ffb834;
+
+      /* Phosphor CRT Display Palette */
+      --lcd-bg: #020904;
+      --lcd-border: #1bf857;
+      --lcd-text: #1bf857;
+      --lcd-dim: #0d802d;
+      --lcd-amber-bg: #140d02;
+      --lcd-amber-text: #ffb834;
+
+      /* Typography */
+      --font-ui: 'Share Tech Mono', 'SF Mono', Consolas, monospace;
+      --font-engraved: 'Share Tech Mono', 'SF Mono', Consolas, monospace;
+      --font-mono: 'Share Tech Mono', 'SF Mono', Consolas, monospace;
+      --text-label: #0d802d;
+      --text-bright: #1bf857;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #0d802d #020904;
+    }
+
+    /* Pip-Boy Phosphor Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #020904;
+      border-radius: 2px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #0d802d;
+      border-radius: 2px;
+      border: 1px solid #1bf857;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1bf857;
+      box-shadow: 0 0 6px #1bf857;
+    }
+
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: #000;
+      background-image: radial-gradient(circle at center, #071f0c 0%, #010402 100%);
+      color: var(--text-bright);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 12px;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: 0 0 2px rgba(27, 248, 87, 0.4);
+    }
+
+    /* Main Pip-Boy 3000 Console Chassis */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--chassis-metal);
+      background-image:
+        radial-gradient(circle at 14px 14px, #3d5440 2px, #18261a 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 14px) 14px, #3d5440 2px, #18261a 3px, transparent 4px),
+        radial-gradient(circle at 14px calc(100% - 14px), #3d5440 2px, #18261a 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #3d5440 2px, #18261a 3px, transparent 4px),
+        radial-gradient(circle at center, #07220e 0%, var(--pip-black) 100%);
+      border: 4px solid var(--chassis-bezel);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow:
+        0 0 0 2px #0a110b,
+        0 25px 60px rgba(0, 0, 0, 0.95),
+        inset 0 0 45px rgba(27, 248, 87, 0.12),
+        inset 1px 1px 0 var(--chassis-highlight);
+      position: relative;
+      transition: max-width 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .container.authenticated {
+      max-width: 960px;
+    }
+
+    /* CRT Scanline & Curved Glass Vignette */
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+      background-size: 100% 4px;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0.65;
+      border-radius: 20px;
+    }
+
+    .container::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle, transparent 65%, rgba(0,0,0,0.6) 100%);
+      z-index: 51;
+      pointer-events: none;
+      border-radius: 20px;
+    }
+
+    /* RobCo Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--pip-dim);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 0 rgba(27, 248, 87, 0.2);
+      text-shadow: var(--pip-glow);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid var(--pip-green);
+      background: #020904;
+      padding: 2px;
+      filter: drop-shadow(0 0 6px #1bf857) hue-rotate(80deg) saturate(1.8);
+    }
+
+    .header-title-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pip-green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      text-shadow: var(--pip-glow);
+    }
+
+    .header p {
+      font-size: 0.68rem;
+      font-family: var(--font-engraved);
+      color: var(--pip-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .version-badge {
+      font-family: var(--font-engraved);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 2px;
+      background: var(--pip-green);
+      color: var(--pip-black);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+      box-shadow: var(--pip-glow);
+    }
+
+    .version-badge:hover {
+      background: #39ff72;
+      box-shadow: 0 0 12px rgba(27, 248, 87, 0.9);
+      transform: scale(1.05);
+    }
+
+    /* Update Bar (Pip-Boy Holotape Banner) */
+    .update-banner {
+      background: #041608;
+      border: 1px solid var(--pip-green);
+      border-left: 5px solid var(--pip-green);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 0 10px rgba(27, 248, 87, 0.2);
+    }
+
+    .update-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .update-tag {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      font-weight: 900;
+      font-family: var(--font-engraved);
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 2px;
+      box-shadow: var(--pip-glow);
+    }
+
+    .update-notes {
+      font-size: 0.7rem;
+      color: var(--pip-dim);
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-update-apply {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      border: 1px solid var(--pip-green);
+      border-radius: 2px;
+      padding: 5px 12px;
+      font-family: var(--font-engraved);
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--pip-glow);
+    }
+
+    .btn-update-apply:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Login Gateway (Pip-Boy Vault Door Terminal) */
+    .login-screen {
+      padding: 10px 0;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .login-card {
+      background: rgba(3, 13, 5, 0.85);
+      border: 2px solid var(--pip-dim);
+      border-radius: 8px;
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .login-badge-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 6px;
+      background: #020904;
+      border: 2px solid var(--pip-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--pip-glow);
+    }
+
+    .login-badge-icon img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px #1bf857) hue-rotate(80deg) saturate(1.8);
+    }
+
+    .login-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+    }
+
+    .login-desc {
+      font-size: 0.82rem;
+      font-family: var(--font-engraved);
+      color: var(--pip-dim);
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    .btn-auth-main {
+      margin-top: 6px;
+      background: var(--pip-green);
+      color: var(--pip-black);
+      border: 2px solid var(--pip-green);
+      border-radius: 4px;
+      padding: 12px 28px;
+      font-family: var(--font-engraved);
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--pip-glow);
+      transition: all 0.08s ease;
+    }
+
+    .btn-auth-main:hover {
+      background: #39ff72;
+      box-shadow: 0 0 18px rgba(27, 248, 87, 0.9);
+    }
+
+    .btn-auth-main:active {
+      transform: translateY(2px);
+    }
+
+    /* Operator Identity Strip */
+    .user-banner {
+      background: rgba(3, 13, 5, 0.9);
+      border: 1px solid var(--pip-dim);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+      position: relative;
+      z-index: 2;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 2px;
+      background: #051a0b;
+      border: 1px solid var(--pip-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-engraved);
+      font-weight: 900;
+      font-size: 0.8rem;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      flex-shrink: 0;
+    }
+
+    .user-texts {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--pip-green);
+      text-shadow: 0 0 4px rgba(27, 248, 87, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .user-email {
+      font-size: 0.68rem;
+      color: var(--pip-dim);
+      font-family: var(--font-engraved);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .btn-auth-logout {
+      background: rgba(40, 10, 12, 0.8);
+      border: 1px solid var(--pip-alert);
+      border-radius: 2px;
+      padding: 5px 10px;
+      font-family: var(--font-engraved);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #ff8585;
+      cursor: pointer;
+      text-shadow: 0 0 4px rgba(255, 65, 54, 0.6);
+      transition: all 0.12s ease;
+    }
+
+    .btn-auth-logout:hover {
+      background: var(--pip-alert);
+      color: #000;
+      box-shadow: 0 0 10px rgba(255, 65, 54, 0.8);
+      text-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-auth-logout:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* Layout Structure */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-col-main,
+    .app-col-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    @media (max-width: 860px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Schedule Annunciator Bar (Holotape Alarm) */
+    .schedule-banner {
+      border-radius: 4px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-engraved);
+      border: 1px solid var(--pip-dim);
+      background: rgba(4, 18, 7, 0.85);
+    }
+
+    .schedule-banner-text {
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .schedule-banner-text strong {
+      font-size: 0.88rem;
+      color: var(--pip-green);
+      letter-spacing: 0.06em;
+      text-shadow: var(--pip-glow);
+    }
+
+    .btn-cancel-sched {
+      background: rgba(40, 10, 12, 0.8);
+      color: #ff8585;
+      border: 1px solid var(--pip-alert);
+      border-radius: 2px;
+      padding: 5px 10px;
+      font-family: var(--font-engraved);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      text-shadow: 0 0 4px rgba(255, 65, 54, 0.6);
+      transition: all 0.12s ease;
+    }
+
+    .btn-cancel-sched:hover {
+      background: var(--pip-alert);
+      color: #000;
+      box-shadow: 0 0 10px rgba(255, 65, 54, 0.8);
+      text-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-cancel-sched:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* Master Status Card (Phosphor CRT Main Output) */
+    .status-card {
+      background: var(--pip-black);
+      border: 2px solid var(--pip-green);
+      border-radius: 6px;
+      padding: 16px 14px;
+      text-align: center;
+      position: relative;
+      box-shadow:
+        inset 0 0 25px rgba(27, 248, 87, 0.12),
+        0 0 10px rgba(27, 248, 87, 0.2);
+    }
+
+    .status-label {
+      font-family: var(--font-engraved);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pip-dim);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .status-value {
+      font-family: var(--font-engraved);
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      margin: 4px 0;
+      text-transform: uppercase;
+      text-shadow: var(--pip-glow);
+      color: var(--pip-green);
+    }
+
+    .status-time {
+      font-family: var(--font-engraved);
+      font-size: 0.85rem;
+      color: var(--pip-green);
+      opacity: 0.85;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-refresh {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      border-radius: 2px;
+      color: var(--pip-green);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 3px 6px;
+      transition: all 0.1s;
+    }
+
+    .btn-refresh:hover {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+    }
+
+    /* Presence Selector (Pip-Boy Rotary Modality Bay) */
+    .config-group {
+      margin-top: 2px;
+    }
+
+    .config-label {
+      display: block;
+      font-family: var(--font-engraved);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pip-dim);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .type-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(3, 10, 4, 0.8);
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid var(--pip-dim);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .type-btn {
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      color: var(--pip-dim);
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-family: var(--font-engraved);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.08s ease;
+    }
+
+    .type-btn:hover {
+      color: var(--pip-green);
+      border-color: var(--pip-green);
+      box-shadow: 0 0 6px rgba(27, 248, 87, 0.4);
+    }
+
+    .type-btn.active {
+      background: var(--pip-green);
+      border-color: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+      font-weight: 900;
+    }
+
+    /* Chunky Mechanical Punch Keys (Entrada / Salida) */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: 2px solid transparent;
+      border-radius: 4px;
+      padding: 16px 12px;
+      font-family: var(--font-engraved);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--pip-green);
+      transition: all 0.08s ease;
+      position: relative;
+    }
+
+    .btn-entrada {
+      background: rgba(7, 40, 17, 0.85);
+      border-color: var(--pip-green);
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      box-shadow:
+        0 0 15px rgba(27, 248, 87, 0.3),
+        inset 0 0 10px rgba(27, 248, 87, 0.2);
+    }
+
+    .btn-entrada:hover {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: 0 0 20px rgba(27, 248, 87, 0.8);
+      text-shadow: none;
+    }
+
+    .btn-entrada:active {
+      transform: scale(0.98);
+    }
+
+    .btn-salida {
+      background: rgba(40, 10, 12, 0.85);
+      border-color: var(--pip-alert);
+      color: #ff8585;
+      text-shadow: 0 0 8px rgba(255, 65, 54, 0.6);
+      box-shadow:
+        0 0 15px rgba(255, 65, 54, 0.3),
+        inset 0 0 10px rgba(255, 65, 54, 0.2);
+    }
+
+    .btn-salida:hover {
+      background: var(--pip-alert);
+      color: #000;
+      box-shadow: 0 0 20px rgba(255, 65, 54, 0.8);
+      text-shadow: none;
+    }
+
+    .btn-salida:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Hardware Schedule Programmer Module */
+    .schedule-section {
+      background: rgba(4, 18, 7, 0.8);
+      border: 2px solid var(--pip-dim);
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+    }
+
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--pip-dim);
+    }
+
+    .schedule-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mini Calendario Pip-Boy */
+    .calendar-container {
+      background: var(--pip-black);
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--pip-dim);
+      margin-bottom: 10px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cal-nav-btn {
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      color: var(--pip-green);
+      width: 26px;
+      height: 24px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+    }
+
+    .cal-title {
+      font-family: var(--font-engraved);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .cal-weekday {
+      font-size: 0.65rem;
+      color: var(--pip-dim);
+      font-weight: 800;
+      font-family: var(--font-engraved);
+      padding: 2px 0;
+    }
+
+    .cal-weekday.weekend {
+      color: var(--pip-amber);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+
+    .cal-day {
+      background: #031006;
+      border: 1px solid var(--pip-dim);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--pip-green);
+      padding: 5px 0;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.1s ease;
+      position: relative;
+    }
+
+    .cal-day:hover:not(.past):not(.empty) {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+      font-weight: bold;
+      z-index: 2;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.past {
+      color: #073312;
+      background: #010602;
+      border-color: #061f0a;
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .cal-day.today {
+      border: 2px solid var(--pip-green);
+      color: var(--pip-green);
+      font-weight: 900;
+      box-shadow: inset 0 0 4px var(--pip-green);
+    }
+
+    .cal-day.selected {
+      outline: 2px solid var(--pip-amber);
+      background: rgba(50, 35, 5, 0.8) !important;
+      color: var(--pip-amber) !important;
+      font-weight: 900;
+      z-index: 3;
+    }
+
+    .cal-day.holiday {
+      background: var(--pip-amber) !important;
+      border-color: var(--pip-amber) !important;
+      color: var(--pip-black) !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 8px rgba(255, 184, 52, 0.6);
+    }
+
+    .cal-day.holiday.selected {
+      outline: 2px solid #fff;
+    }
+
+    .cal-action-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--pip-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeIn 0.15s ease;
+    }
+
+    /* Day Matrix Buttons */
+    .days-tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+      background: rgba(3, 10, 4, 0.8);
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid var(--pip-dim);
+    }
+
+    .day-tab-btn {
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      border-radius: 2px;
+      color: var(--pip-dim);
+      padding: 8px 2px;
+      font-size: 0.72rem;
+      font-family: var(--font-engraved);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.08s ease;
+    }
+
+    .day-tab-btn:hover {
+      color: var(--pip-green);
+      border-color: var(--pip-green);
+    }
+
+    .day-tab-btn.selected {
+      background: var(--pip-green);
+      border-color: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+      font-weight: 900;
+    }
+
+    /* Diode indicator on day button */
+    .day-tab-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--pip-black);
+      border: 1px solid var(--pip-dim);
+    }
+
+    .day-tab-dot.active {
+      background: var(--pip-green);
+      box-shadow: 0 0 6px var(--pip-green);
+      border-color: var(--pip-green);
+    }
+
+    .day-tab-split {
+      font-size: 0.6rem;
+      font-weight: 900;
+      background: #000;
+      padding: 1px 3px;
+      border-radius: 2px;
+      color: var(--pip-amber);
+    }
+
+    .day-tab-btn.selected .day-tab-split {
+      background: var(--pip-black);
+      color: var(--pip-green);
+    }
+
+    /* Day Editor Module */
+    .day-editor-card {
+      background: rgba(3, 10, 4, 0.8);
+      border: 1px solid var(--pip-dim);
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .day-editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--pip-dim);
+    }
+
+    .day-editor-name {
+      font-family: var(--font-engraved);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .switch-label {
+      font-size: 0.76rem;
+      font-family: var(--font-engraved);
+      color: var(--pip-green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-slot-box {
+      background: rgba(2, 9, 4, 0.9);
+      border: 1px solid var(--pip-dim);
+      border-radius: 4px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .slot-title {
+      font-family: var(--font-engraved);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--pip-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .time-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .input-field label {
+      font-family: var(--font-engraved);
+      font-size: 0.65rem;
+      color: var(--pip-dim);
+      text-transform: uppercase;
+    }
+
+    .input-field input {
+      background: var(--pip-black);
+      border: 1px solid var(--pip-dim);
+      border-radius: 2px;
+      padding: 6px 8px;
+      color: var(--pip-green);
+      font-family: var(--font-engraved);
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.8);
+    }
+
+    .input-field input:focus {
+      border-color: var(--pip-green);
+      box-shadow: 0 0 6px rgba(27, 248, 87, 0.5);
+    }
+
+    .day-type-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .day-type-btn {
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      color: var(--pip-dim);
+      border-radius: 2px;
+      padding: 6px;
+      font-family: var(--font-engraved);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .day-type-btn:hover {
+      color: var(--pip-green);
+      border-color: var(--pip-green);
+      box-shadow: 0 0 8px var(--pip-green);
+      background: rgba(27, 248, 87, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .day-type-btn:active {
+      transform: translateY(1px);
+    }
+
+    .day-type-btn.active {
+      background: var(--pip-green);
+      border-color: var(--pip-green);
+      color: var(--pip-black);
+      box-shadow: var(--pip-glow);
+      font-weight: 900;
+      transform: none;
+    }
+
+    .btn-copy-weekdays {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--pip-dim);
+      border-radius: 2px;
+      padding: 7px;
+      color: var(--pip-green);
+      font-family: var(--font-engraved);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-copy-weekdays:hover {
+      background: var(--pip-dim);
+      color: var(--pip-black);
+    }
+
+    .btn-save-sched {
+      width: 100%;
+      background: var(--pip-green);
+      color: var(--pip-black);
+      border: 2px solid var(--pip-green);
+      border-radius: 4px;
+      padding: 11px;
+      font-family: var(--font-engraved);
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--pip-glow);
+    }
+
+    .btn-save-sched:hover {
+      background: #39ff72;
+      box-shadow: 0 0 20px rgba(27, 248, 87, 0.9);
+    }
+
+    .btn-save-sched:active {
+      transform: translateY(2px);
+    }
+
+    /* Industrial Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 18px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--pip-black);
+      border: 1px solid var(--pip-dim);
+      transition: .15s ease;
+      border-radius: 2px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: var(--pip-dim);
+      border-radius: 1px;
+      transition: .15s ease;
+    }
+
+    input:checked+.slider {
+      background-color: rgba(7, 40, 17, 0.8);
+      border-color: var(--pip-green);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(16px);
+      background-color: var(--pip-green);
+      box-shadow: 0 0 6px var(--pip-green);
+    }
+
+    /* Pip-Boy History Ledger */
+    .history-card {
+      background: rgba(4, 18, 7, 0.8);
+      border: 2px solid var(--pip-dim);
+      border-radius: 6px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--pip-dim);
+    }
+
+    .history-title {
+      font-family: var(--font-engraved);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--pip-black);
+      border: 1px solid var(--pip-dim);
+      border-left: 3px solid var(--pip-green);
+      border-radius: 2px;
+      padding: 6px 8px;
+      font-family: var(--font-engraved);
+      font-size: 0.76rem;
+      color: var(--pip-green);
+    }
+
+    .history-tag {
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+    }
+
+    .tag-entrada {
+      background: rgba(7, 40, 17, 0.8);
+      color: var(--pip-green);
+      border: 1px solid var(--pip-green);
+    }
+
+    .tag-salida {
+      background: rgba(40, 10, 12, 0.8);
+      color: #ff8585;
+      border: 1px solid var(--pip-alert);
+    }
+
+    .history-time {
+      font-weight: 800;
+      color: var(--pip-green);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 4px rgba(27, 248, 87, 0.5);
+    }
+
+    .history-loc {
+      color: var(--pip-dim);
+      font-size: 0.7rem;
+    }
+
+    /* Telemetry Teleprinter / Log Box */
+    .log-box {
+      background: var(--pip-black);
+      border: 1px solid var(--pip-dim);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: var(--font-engraved);
+      font-size: 0.72rem;
+      min-height: 60px;
+      max-height: 100px;
+      overflow-y: auto;
+      color: var(--pip-green);
+      line-height: 1.4;
+      text-shadow: 0 0 4px rgba(27, 248, 87, 0.5);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .log-box div {
+      border-left: 2px solid var(--pip-green);
+      padding-left: 4px;
+      margin-bottom: 2px;
+    }
+
+    /* Modal Salida Programada */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #08140a;
+      border: 2px solid var(--pip-green);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 0 35px rgba(27, 248, 87, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      font-family: var(--font-engraved);
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      font-size: 0.8rem;
+      font-family: var(--font-engraved);
+      color: var(--pip-dim);
+      margin-bottom: 16px;
+    }
+
+    .modal-time-input {
+      font-family: var(--font-engraved);
+      font-size: 2rem;
+      padding: 6px 16px;
+      background: var(--pip-black);
+      border: 2px solid var(--pip-green);
+      border-radius: 4px;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      text-align: center;
+      margin-bottom: 18px;
+      width: 170px;
+      font-weight: 900;
+      outline: none;
+      box-shadow: inset 0 0 8px rgba(27, 248, 87, 0.2);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-modal-confirm {
+      background: var(--pip-green);
+      color: var(--pip-black);
+      border: 2px solid var(--pip-green);
+      padding: 11px;
+      border-radius: 4px;
+      font-family: var(--font-engraved);
+      font-weight: 900;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--pip-glow);
+    }
+
+    .btn-modal-confirm:active {
+      transform: translateY(2px);
+    }
+
+    .btn-modal-single {
+      background: transparent;
+      color: var(--pip-green);
+      border: 1px solid var(--pip-dim);
+      padding: 9px;
+      border-radius: 4px;
+      font-family: var(--font-engraved);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-modal-single:hover {
+      background: var(--pip-dim);
+      color: var(--pip-black);
+    }
+
+    .btn-modal-cancel {
+      background: transparent;
+      color: var(--pip-dim);
+      border: none;
+      padding: 6px;
+      font-family: var(--font-engraved);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-modal-cancel:hover {
+      color: var(--pip-green);
+    }
+
+    /* Pip-Boy Status Gauge Footer */
+    .pip-footer {
+      border-top: 1px dashed var(--pip-dim);
+      margin-top: 14px;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--pip-green);
+      text-shadow: var(--pip-glow);
+      font-family: var(--font-engraved);
+    }
+
+    .pip-gauge {
+      display: inline-block;
+      width: 45px;
+      height: 8px;
+      border: 1px solid var(--pip-dim);
+      vertical-align: middle;
+      background: #020904;
+      margin-left: 3px;
+    }
+
+    .pip-gauge-fill {
+      display: block;
+      height: 100%;
+      background: var(--pip-green);
+      box-shadow: 0 0 5px var(--pip-green);
+    }
+
+    /* Pip-Boy Theme Color Preset Selector */
+    .pip-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid #000;
+      cursor: pointer;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+      transition: all 0.15s ease;
+      outline: none;
+      padding: 0;
+    }
+
+    .pip-color-dot:hover {
+      transform: scale(1.3);
+    }
+
+    .pip-color-dot.active {
+      outline: 2px solid #fff;
+      transform: scale(1.2);
+    }
+
+    /* =========================================================================
+       PIP-BOY MUTARACHA HUNT (EASTER EGG NON-INTRUSIVE AMBIENT LAYER)
+       ========================================================================= */
+    .pipboy-hunt-layer {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 38px;
+      height: 52px;
+      pointer-events: none !important;
+      z-index: 52;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .vb-runner {
+      position: absolute;
+      bottom: 0;
+      width: 44px;
+      height: 48px;
+      color: var(--pip-green);
+      filter: drop-shadow(0 0 5px var(--pip-glow));
+      pointer-events: none !important;
+      transition: transform 0.15s ease-out;
+    }
+    .vb-leg-left, .vb-leg-right {
+      transform-origin: 22px 35px;
+    }
+    .vb-walking .vb-leg-left {
+      animation: vbLegWalk 0.22s infinite alternate ease-in-out;
+    }
+    .vb-walking .vb-leg-right {
+      animation: vbLegWalk 0.22s infinite alternate-reverse ease-in-out;
+    }
+    @keyframes vbLegWalk {
+      from { transform: rotate(-22deg); }
+      to { transform: rotate(22deg); }
+    }
+
+    .radroach {
+      position: absolute;
+      bottom: 0;
+      width: 32px;
+      height: 20px;
+      color: var(--pip-green);
+      filter: drop-shadow(0 0 4px var(--pip-glow));
+      pointer-events: none !important;
+      transform-origin: center center;
+    }
+    .roach-scuttle .r-leg-1 { animation: rLeg 0.12s infinite alternate; }
+    .roach-scuttle .r-leg-2 { animation: rLeg 0.12s infinite alternate-reverse; }
+    .roach-scuttle .r-antenna { animation: rAnt 0.18s infinite alternate; }
+    @keyframes rLeg {
+      from { transform: rotate(-22deg); }
+      to { transform: rotate(22deg); }
+    }
+    @keyframes rAnt {
+      from { transform: rotate(-12deg); }
+      to { transform: rotate(12deg); }
+    }
+
+    .vats-bracket {
+      position: absolute;
+      bottom: 26px;
+      color: var(--pip-green);
+      font-family: var(--font-engraved);
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px var(--pip-glow);
+      white-space: nowrap;
+      animation: vatsBlink 0.15s 3;
+      pointer-events: none !important;
+    }
+    @keyframes vatsBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .laser-bolt {
+      position: absolute;
+      bottom: 22px;
+      height: 3px;
+      background: #fff;
+      box-shadow: 0 0 8px #fff, 0 0 16px var(--pip-green);
+      border-radius: 2px;
+      transform-origin: left center;
+      pointer-events: none !important;
+    }
+
+    .goo-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--pip-green);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--pip-green);
+      pointer-events: none !important;
+    }
+
+    .xp-float {
+      position: absolute;
+      bottom: 24px;
+      color: var(--pip-green);
+      font-family: var(--font-engraved);
+      font-size: 12px;
+      font-weight: bold;
+      text-shadow: 0 0 6px var(--pip-glow);
+      pointer-events: none !important;
+      animation: xpRise 1.3s forwards ease-out;
+    }
+    @keyframes xpRise {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-30px) scale(1.15); }
+    }
+    @keyframes xpRise {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" id="mainContainer">
+    <div class="header">
+      <div class="header-brand">
+        <img src="robot.png" alt="Bot Logo" class="header-logo">
+        <div class="header-title-box">
+          <h1>☢ PIP-BOY 3000 // CONTROL HORARIO</h1>
+          <p>ROBCO INDUSTRIES (TM) TERMLINK // VAULT-TEC SEC-04</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <!-- Pip-Boy Color Picker (Fallout 3 / New Vegas / 4) -->
+        <div class="pip-theme-picker" style="display:flex; align-items:center; gap:5px; background:rgba(0,0,0,0.6); padding:3px 6px; border-radius:3px; border:1px solid var(--pip-dim);">
+          <button class="pip-color-dot active" data-theme="green" onclick="applyPipTheme('green')" title="Verde Fósforo (Fallout 3/4)" style="background:#1bf857;"></button>
+          <button class="pip-color-dot" data-theme="amber" onclick="applyPipTheme('amber')" title="Ámbar Mojave (New Vegas)" style="background:#ffb834;"></button>
+          <button class="pip-color-dot" data-theme="blue" onclick="applyPipTheme('blue')" title="Azul Vault-Tec" style="background:#29d8ff;"></button>
+          <button class="pip-color-dot" data-theme="white" onclick="applyPipTheme('white')" title="Blanco Fósforo P31" style="background:#e6f7eb;"></button>
+          <button class="pip-color-dot" data-theme="red" onclick="applyPipTheme('red')" title="Rojo Sierra Madre" style="background:#ff4136;"></button>
+        </div>
+        <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido Pip-Boy" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
+        <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Caza de Mutarachas de Pip-Boy (Activar/Desactivar/Invocar)" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.0</span>
+      </div>
+    </div>
+
+    <!-- Banner de Actualización Disponible -->
+    <div id="updateBanner" class="update-banner" style="display:none;">
+      <div class="update-banner-info">
+        <span class="update-tag" id="updateTagBadge">v1.0.1</span>
+        <div>
+          <strong id="updateVerTitle" style="color:#fff;">Actualización Disponible</strong>
+          <div id="updateVerNotes" class="update-notes">Nueva versión lista para descargar.</div>
+        </div>
+      </div>
+      <button id="btnApplyUpdate" class="btn-update-apply" onclick="installUpdate()">Actualizar</button>
+    </div>
+
+    <!-- Pantalla de Login (Único contenido cuando no hay sesión) -->
+    <div id="loginScreen" class="login-screen" style="display:none;">
+      <div class="login-card">
+        <div class="login-badge-icon">
+          <img src="robot.png" alt="Bot Logo">
+        </div>
+        <div class="login-title">Control de Presencia</div>
+        <div class="login-desc">Terminal desconectado. Configura la URL HTTPS de tu portal y autentica vía Microsoft Edge
+          SSO.</div>
+        <div style="width:100%; margin: 12px 0; text-align:left;">
+          <label for="portalUrlInput" style="display:block; font-size:0.7rem; color:var(--text-label); margin-bottom:4px; text-transform:uppercase;">URL del Portal (HTTPS)</label>
+          <input id="portalUrlInput" type="url" placeholder="https://portal.tu-empresa.com/usuario/bienvenida.aspx"
+            style="width:100%; padding:8px 10px; background:var(--lcd-bg); border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-mono); font-size:0.78rem; border-radius:2px; outline:none;" />
+        </div>
+        <button id="btnMainLogin" class="btn-auth-main" onclick="toggleAuth()">
+          <span>🔑 Iniciar Sesión SSO</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenido Principal (Visible SOLO cuando hay sesión activa) -->
+    <div id="mainAppContent" style="display:none;">
+      <!-- Barra de Usuario / Sesión -->
+      <div id="userBanner" class="user-banner">
+        <div class="user-info">
+          <div id="userAvatar" class="user-avatar">--</div>
+          <div class="user-texts">
+            <span id="userName" class="user-name">Comprobando sesión...</span>
+            <span id="userEmail" class="user-email">--</span>
+          </div>
+        </div>
+        <button id="btnAuthAction" class="btn-auth btn-auth-logout" onclick="toggleAuth()">Cerrar Sesión</button>
+      </div>
+
+      <div class="app-layout">
+        <!-- Columna Izquierda: Controles y Planificador -->
+        <div class="app-col-main">
+          <!-- Banner Próxima Acción Programada -->
+          <div id="scheduleBanner" class="schedule-banner" style="display:none;">
+            <div class="schedule-banner-text">
+              <span id="schedTitle">⏰ Próxima Picada Automática</span>
+              <strong id="schedDetail">Salida a las --:--</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="btnCancelSched" class="btn-cancel-sched" style="display:none;"
+                onclick="cancelarSalidaHoy()">Cancelar Salida</button>
+            </div>
+          </div>
+
+          <!-- Master LCD Display -->
+          <div class="status-card">
+            <button class="btn-refresh" title="Actualizar" onclick="checkStatus()">🔄</button>
+            <div class="status-label">Registro Actual Portal</div>
+            <div id="statusVal" class="status-value">CONSULTANDO</div>
+            <div id="statusTime" class="status-time">--:--</div>
+          </div>
+
+          <!-- Selector de Modo de Presencia -->
+          <div class="config-group">
+            <label class="config-label">Modalidad de Presencia</label>
+            <div class="type-options">
+              <button class="type-btn active" onclick="setType('Cliente', this)">Cliente</button>
+              <button class="type-btn" onclick="setType('Teletrabajo', this)">Teletrabajo</button>
+              <button class="type-btn" onclick="setType('Oficina', this)">Oficina</button>
+            </div>
+          </div>
+
+          <!-- Botones Mecánicos Grandes -->
+          <div class="actions-grid">
+            <button id="btnEntrada" class="btn btn-entrada" onclick="pedirSalidaYFichar()">
+              <span>📥 ENTRADA</span>
+            </button>
+            <button id="btnSalida" class="btn btn-salida" onclick="picar('salida')">
+              <span>📤 SALIDA</span>
+            </button>
+          </div>
+
+          <!-- Programador Semanal por Días -->
+          <div class="schedule-section" id="scheduleSection">
+            <div class="schedule-header">
+              <div class="schedule-title">
+                <span>⚙️ Planificador Semanal</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span
+                  style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved); font-weight:700;">AUTO:</span>
+                <label class="toggle-switch" title="Activar/Desactivar Automatización Global">
+                  <input type="checkbox" id="chkAutoEnabled" onchange="toggleAutoSwitch(this.checked)">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Matriz de Días de la Semana -->
+            <div class="days-tabs-bar" id="daysTabsBar">
+              <!-- Renderizado dinámicamente por JS: Lun a Dom -->
+            </div>
+
+            <!-- Panel de Configuración del Día -->
+            <div class="day-editor-card" id="dayEditorCard">
+              <div class="day-editor-header">
+                <span class="day-editor-name" id="dayEditorTitle">Lunes</span>
+                <span id="dayEditorSubtitle"
+                  style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">Día
+                  Laborable</span>
+              </div>
+
+              <div class="switch-row">
+                <span class="switch-label">📅 Día laborable activo</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="chkDayActive" onchange="updateSelectedDayData()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-row">
+                <span class="switch-label">✂️ Jornada partida (2 tramos)</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="chkDayPartido" onchange="togglePartidoMode()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Tramo 1 -->
+              <div class="time-slot-box">
+                <div class="slot-title" id="slot1Title">Tramo 1 (Mañana / Jornada Continua)</div>
+                <div class="time-inputs-row">
+                  <div class="input-field">
+                    <label>Hora Entrada</label>
+                    <input type="time" id="dayEntrada1" value="08:00" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
+                  </div>
+                  <div class="input-field">
+                    <label>Hora Salida</label>
+                    <input type="time" id="daySalida1" value="16:30" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tramo 2 (Partido) -->
+              <div class="time-slot-box" id="boxTramo2" style="display:none;">
+                <div class="slot-title">Tramo 2 (Tarde)</div>
+                <div class="time-inputs-row">
+                  <div class="input-field">
+                    <label>Hora Entrada 2</label>
+                    <input type="time" id="dayEntrada2" value="15:30" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
+                  </div>
+                  <div class="input-field">
+                    <label>Hora Salida 2</label>
+                    <input type="time" id="daySalida2" value="19:00" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modalidad de Presencia para este día -->
+              <div style="margin-top:8px;">
+                <label class="config-label">Modalidad Predeterminada</label>
+                <div class="day-type-picker">
+                  <button class="day-type-btn active" data-type="Cliente"
+                    onclick="setDayType('Cliente')">Cliente</button>
+                  <button class="day-type-btn" data-type="Teletrabajo"
+                    onclick="setDayType('Teletrabajo')">Teletrabajo</button>
+                  <button class="day-type-btn" data-type="Oficina" onclick="setDayType('Oficina')">Oficina</button>
+                </div>
+              </div>
+
+              <div class="day-actions-row" style="margin-top:10px;">
+                <button class="btn-copy-weekdays" onclick="copiarALaborables()">📋 Copiar horario a
+                  Lunes-Viernes</button>
+              </div>
+            </div>
+
+            <button class="btn-save-sched" onclick="guardarHorario()">💾 Guardar Configuración</button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Punch Tape Ledger & Log -->
+        <div class="app-col-side">
+          <!-- Histórico en cinta perforada -->
+          <div class="history-card">
+            <div class="history-header">
+              <div class="history-title">
+                <span>📋 Registro Diario</span>
+              </div>
+              <span id="historyCount"
+                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">0 picadas</span>
+            </div>
+            <div id="historyList" class="history-list">
+              <div
+                style="font-size:0.72rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:10px;">
+                Cargando registro...</div>
+            </div>
+          </div>
+
+          <!-- Módulo de Días Festivos y Excepciones con Calendario -->
+          <div class="schedule-section" id="holidaysSection">
+            <div class="schedule-header">
+              <div class="schedule-title">
+                <span>🏖️ Excepciones y Festivos</span>
+              </div>
+              <span id="holidaysCount"
+                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved); font-weight:700;">0 excepciones</span>
+            </div>
+
+            <!-- Mini Calendario Industrial -->
+            <div class="calendar-container">
+              <div class="cal-header">
+                <button class="cal-nav-btn" onclick="calPrevMonth()" title="Mes anterior">&lt;</button>
+                <span id="calMonthTitle" class="cal-title">--</span>
+                <button class="cal-nav-btn" onclick="calNextMonth()" title="Mes siguiente">&gt;</button>
+              </div>
+
+              <div class="cal-weekdays">
+                <div class="cal-weekday">L</div>
+                <div class="cal-weekday">M</div>
+                <div class="cal-weekday">X</div>
+                <div class="cal-weekday">J</div>
+                <div class="cal-weekday">V</div>
+                <div class="cal-weekday weekend">S</div>
+                <div class="cal-weekday weekend">D</div>
+              </div>
+
+              <div id="calDaysGrid" class="cal-grid">
+                <!-- Días renderizados dinámicamente -->
+              </div>
+
+              <!-- Barra de acción para el día seleccionado -->
+              <div id="calActionBox" class="cal-action-box" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span id="calSelectedDateLabel" style="font-family:var(--font-mono); font-size:0.75rem; color:#ffb703; font-weight:700;">📅 --/--/----</span>
+                  <span id="calSelectedStatus" style="font-size:0.65rem; font-weight:800; font-family:var(--font-engraved); text-transform:uppercase;"></span>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" id="inputHolidayMotivo" placeholder="Motivo (ej: Festivo, Puente...)"
+                    style="background:#111417; border:1px solid #333a46; border-radius:4px; color:#fff; padding:6px 8px; font-family:var(--font-engraved); font-size:0.75rem; flex:1; min-width:0; box-sizing:border-box;">
+                  <button id="btnToggleFestivo" onclick="accionToggleFestivo()"
+                    style="background:#23272f; border:1px solid #3d4553; color:#00ff88; padding:6px 10px; border-radius:4px; font-family:var(--font-engraved); font-size:0.72rem; font-weight:800; cursor:pointer; text-transform:uppercase; white-space:nowrap; flex-shrink:0;">
+                    <span>➕ Guardar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lista de excepciones activas -->
+            <div id="holidaysList" style="display:flex; flex-direction:column; gap:6px; max-height:130px; overflow-y:auto; padding-right:4px;">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+
+          <div id="logBox" class="log-box">LISTO PARA REGISTRO HORARIO.</div>
+        </div>
+      </div>
+    </div>
+    <!-- Pip-Boy Radroach Hunt Runway (Inside Container, Directly Above Footer) -->
+    <div id="pipboyHuntLayer" class="pipboy-hunt-layer" aria-hidden="true"></div>
+
+    <!-- Pip-Boy Status Gauge Footer -->
+    <div class="pip-footer">
+      <div><span>CND 100%</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
+      <div><span>HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
+      <div><span>RADS 0</span></div>
+      <div><span>AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
+      <div>ROBCO OS v1.3.0</div>
+    </div>
+  </div>
+
+  <!-- Modal Salida Programada -->
+  <div id="modalSalida" class="modal-overlay">
+    <div class="modal-box">
+      <h3>⏰ Programar Hora de Salida</h3>
+      <p>Indica la hora estimada de salida para registrar automáticamente el fin de jornada.</p>
+      <input type="time" id="modalInputSalida" class="modal-time-input" value="16:30">
+      <div class="modal-actions">
+        <button class="btn-modal-confirm" onclick="confirmarEntradaConSalida()">✅ Fichar Entrada y Salir a esta
+          hora</button>
+        <button class="btn-modal-single" onclick="confirmarEntradaSola()">Solo Fichar Entrada</button>
+        <button class="btn-modal-cancel" onclick="cerrarModalSalida()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PIP-BOY COLOR THEME ENGINE (PERSISTENT COLOR PRESETS)
+    // Fallout 3/4 Green, New Vegas Amber, Vault-Tec Blue, Cold White, Alert Red
+    // =========================================================================
+    const PIP_THEMES = {
+      green: {
+        '--pip-green': '#1bf857',
+        '--pip-dim': '#0d802d',
+        '--pip-dark': '#051a0b',
+        '--pip-glow': '0 0 6px rgba(27, 248, 87, 0.65), 0 0 12px rgba(27, 248, 87, 0.35)',
+        '--chassis-bezel': '#253b28'
+      },
+      amber: {
+        '--pip-green': '#ffb834',
+        '--pip-dim': '#996200',
+        '--pip-dark': '#1f1100',
+        '--pip-glow': '0 0 6px rgba(255, 184, 52, 0.65), 0 0 12px rgba(255, 184, 52, 0.35)',
+        '--chassis-bezel': '#453018'
+      },
+      blue: {
+        '--pip-green': '#29d8ff',
+        '--pip-dim': '#0a6980',
+        '--pip-dark': '#02141a',
+        '--pip-glow': '0 0 6px rgba(41, 216, 255, 0.65), 0 0 12px rgba(41, 216, 255, 0.35)',
+        '--chassis-bezel': '#183545'
+      },
+      white: {
+        '--pip-green': '#e6f7eb',
+        '--pip-dim': '#5c7564',
+        '--pip-dark': '#0a140d',
+        '--pip-glow': '0 0 6px rgba(230, 247, 235, 0.65), 0 0 12px rgba(230, 247, 235, 0.35)',
+        '--chassis-bezel': '#2e3d32'
+      },
+      red: {
+        '--pip-green': '#ff4136',
+        '--pip-dim': '#801813',
+        '--pip-dark': '#1a0403',
+        '--pip-glow': '0 0 6px rgba(255, 65, 54, 0.65), 0 0 12px rgba(255, 65, 54, 0.35)',
+        '--chassis-bezel': '#451b18'
+      }
+    };
+
+    let currentPipTheme = localStorage.getItem('pipboy_theme') || 'green';
+
+    function applyPipTheme(themeName, persist = true) {
+      if (!PIP_THEMES[themeName]) themeName = 'green';
+      currentPipTheme = themeName;
+      const theme = PIP_THEMES[themeName];
+      const root = document.documentElement;
+
+      for (const [prop, val] of Object.entries(theme)) {
+        root.style.setProperty(prop, val);
+      }
+      root.style.setProperty('--lcd-text', theme['--pip-green']);
+      root.style.setProperty('--lcd-border', theme['--pip-green']);
+      root.style.setProperty('--lcd-dim', theme['--pip-dim']);
+      root.style.setProperty('--text-bright', theme['--pip-green']);
+      root.style.setProperty('--text-label', theme['--pip-dim']);
+
+      document.querySelectorAll('.pip-color-dot').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === themeName);
+      });
+
+      localStorage.setItem('pipboy_theme', themeName);
+
+      if (persist) {
+        fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pipboy_theme: themeName })
+        }).catch(() => {});
+      }
+    }
+
+    // Inmediata aplicación sin parpadeo al cargar
+    applyPipTheme(currentPipTheme, false);
+
+    // =========================================================================
+    // ORIGINAL FALLOUT PIP-BOY SOUND PLAYER
+    // Authentic Bethesda audio assets:
+    // UI_PipBoy_RotaryHorizontal, submodule_change, UI_Pipboy_OK,
+    // UI_PipBoy_Quest_Active, UI_PipBoy_Quest_Inactive
+    // =========================================================================
+    const PIP_SOUNDS_B64 = {
+  "hover": "data:audio/ogg;base64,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rS3GWlNKMbbYak2pxVpr7bm12nJqLdYWY82ptVpjrb3HGnssAABgwAEAIMCEMlBoyEoAIAoAgCBEKeekNAg55hylBCHmnKNUOQahhJYq5iCEklrnnISWYuwchJJajCWl1mKstZSUWoy1FgAAUOAAABBgg6bE4gCFhqwEAKIAABBjEGIMQoOMUoxBaAxSijkIkVKMOSclUoox56RkjjknIaWMOeeglBRCKCWllkIIpaSUWgEAAAUOAAABNmhKLA5QaMiKACAKAAAwBjGGGEPQMSmdlMhBJiWT0DgHKXWUMkqlxBJjRqnEVmKMoHOUQkoZpRJjaTGjVGIMsRQAAHbgAAB2YCEUGrISAMgDAECMUYox55wzCDHlnHPOGYQUc8455xRjjDnnnHOKMcacc8455pxzzkEIIXPOOecghNA55xyEEELonHMOQgghdM45ByGEEDrnnIMQQggFAAAVOAAABNgosjnBSFChISsBgDwAAMAYpZyDUEqjFGMQSkmpUYoxCKWkVDkHoZSUWqucg1BKSq11EEpJqbUYOwilpNRajKWUlGKMMddQSkstxlhzai3GGHPNOaUWY60151wAAO6CAwDYgY0imxOMBBUashIAyAMAQBBSijHGGEMKMcaYY84hpBRjjDHnFGOMOeacc0oxxphzzjnGmHPOOeccY4w555xzjjHmnHPOOcecc84555xjzjnnnHPOMeecc8455wQAABU4AAAE2CiyOcFIUKEhKwGAcAAAgAjoOOecc845Nw5irbXWWmutNXJQa6211lprranWWmuttdZaa0211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaAJBvhQOA/4ONM6wknRWOBhcashIACAcAAIxhzEHnoIMOQsOUcxBCCCGEEBqmIJQSQimlpJRBJyWlUlJKKaXMQSkplZJSSql1UlJqLaXWWoutk5JSSyml1lqLHYRUUmqttdhi6yCklFJrrbUYYygltdZaizHGGEMpKbXWWowx1lhKaam1GGOMMcZSUkqtxRhjjDGWlFqLrcUYY4y1pNRabDHGGmONBQBwNzgAQCTYOMNK0lnhaHChISsBgJAAAAQhxpxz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",
+  "tab": "data:audio/ogg;base64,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",
+  "click": "data:audio/ogg;base64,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tVpjrb3HGnssAABgwAEAIMCEMlBoyEoAIAoAgCBEKeekNAg55hylBCHmnKNUOQahhJYq5iCEklrnnISWYuwchJJajCWl1mKstZSUWoy1FgAAUOAAABBgg6bE4gCFhqwEAKIAABBjEGIMQoOMUoxBaAxSijkIkVKMOSclUoox56RkjjknIaWMOeeglBRCKCWllkIIpaSUWgEAAAUOAAABNmhKLA5QaMiKACAKAAAwBjGGGEPQMSmdlMhBJiWT0DgHKXWUMkqlxBJjRqnEVmKMoHOUQkoZpRJjaTGjVGIMsRQAAHbgAAB2YCEUGrISAMgDAECMUYox55wzCDHlnHPOGYQUc8455xRjjDnnnHOKMcacc8455pxzzkEIIXPOOecghNA55xyEEELonHMOQgghdM45ByGEEDrnnIMQQggFAAAVOAAABNgosjnBSFChISsBgDwAAMAYpZyDUEqjFGMQSkmpUYoxCKWkVDkHoZSUWqucg1BKSq11EEpJqbUYOwilpNRajKWUlGKMMddQSkstxlhzai3GGHPNOaUWY60151wAAO6CAwDYgY0imxOMBBUashIAyAMAQBBSijHGGEMKMcaYY84hpBRjjDHnFGOMOeacc0oxxphzzjnGmHPOOeccY4w555xzjjHmnHPOOcecc84555xjzjnnnHPOMeecc8455wQAABU4AAAE2CiyOcFIUKEhKwGAcAAAgAjoOOecc845Nw5irbXWWmutNXJQa6211lprranWWmuttdZaa0211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaAJBvhQOA/4ONM6wknRWOBhcashIACAcAAIxhzEHnoIMOQsOUcxBCCCGEEBqmIJQSQimlpJRBJyWlUlJKKaXMQSkplZJSSql1UlJqLaXWWoutk5JSSyml1lqLHYRUUmqttdhi6yCklFJrrbUYYygltdZaizHGGEMpKbXWWowx1lhKaam1GGOMMcZSUkqtxRhjjDGWlFqLrcUYY4y1pNRabDHGGmONBQBwNzgAQCTYOMNK0lnhaHChISsBgJAAAAQhxpxzzjnoHIQQKcWYc845ByGEECKlGHPOOecghBBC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",
+  "action": "data:audio/ogg;base64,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a+25tdpyai3WFmPNqbVaY629xxp7LAAAYMABACDAhDJQaMhKACAKAIAgRCnnpDQIOeYcpQQh5pyjVDkGoYSWKuYghJJa55yElmLsHISSWowlpdZirLWUlFqMtRYAAFDgAAAQYIOmxOIAhYasBACiAAAQYxBiDEKDjFKMQWgMUoo5CJFSjDknJVKKMeekZI45JyGljDnnoJQUQiglpZZCCKWklFoBAAAFDgAAATZoSiwOUGjIigAgCgAAMAYxhhhD0DEpnZTIQSYlk9A4Byl1lDJKpcQSY0apxFZijKBzlEJKGaUSY2kxo1RiDLEUAAB24AAAdmAhFBqyEgDIAwBAjFGKMeecMwgx5ZxzzhmEFHPOOecUY4w555xzijHGnHPOOeacc85BCCFzzjnnIITQOecchBBC6JxzDkIIIXTOOQchhBA655yDEEIIBQAAFTgAAATYKLI5wUhQoSErAYA8AADAGKWcg1BKoxRjEEpJqVGKMQilpFQ5B6GUlFqrnINQSkqtdRBKSam1GDsIpaTUWoyllJRijDHXUEpLLcZYc2otxhhzzTmlFmOtNedcAADuggMA2IGNIpsTjAQVGrISAMgDAEAQUooxxhhDCjHGmGPOIaQUY4wx5xRjjDnmnHNKMcaYc845xphzzjnnHGOMOeecc44x5pxzzjnHnHPOOeecY84555xzzjHnnHPOOecEAAAVOAAABNgosjnBSFChISsBgHAAAIAI6DjnnHPOOTcOYq211lprrTVyUGuttdZaa62p1lprrbXWWmtNtdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWgCQb4UDgP+DjTOsJJ0VjgYXGrISAAgHAACMYcxB56CDDkLDlHMQQgghhBAapiCUEkIppaSUQSclpVJSSimlzEEpKZWSUkqpdVJSai2l1lqLrZOSUksppdZaix2EVFJqrbXYYusgpJRSa621GGMoJbXWWosxxhhDKSm11lqMMdZYSmmptRhjjDHGUlJKrcUYY4wxlpRai63FGGOMtaTUWmwxxhpjjQUAcDc4AEAk2DjDStJZ4WhwoSErAYCQAAAEIcacc8456ByEECnFmHPOOQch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",
+  "cancel": "data:audio/ogg;base64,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xVpr7bm12nJqLdYWY82ptVpjrb3HGnssAABgwAEAIMCEMlBoyEoAIAoAgCBEKeekNAg55hylBCHmnKNUOQahhJYq5iCEklrnnISWYuwchJJajCWl1mKstZSUWoy1FgAAUOAAABBgg6bE4gCFhqwEAKIAABBjEGIMQoOMUoxBaAxSijkIkVKMOSclUoox56RkjjknIaWMOeeglBRCKCWllkIIpaSUWgEAAAUOAAABNmhKLA5QaMiKACAKAAAwBjGGGEPQMSmdlMhBJiWT0DgHKXWUMkqlxBJjRqnEVmKMoHOUQkoZpRJjaTGjVGIMsRQAAHbgAAB2YCEUGrISAMgDAECMUYox55wzCDHlnHPOGYQUc8455xRjjDnnnHOKMcacc8455pxzzkEIIXPOOecghNA55xyEEELonHMOQgghdM45ByGEEDrnnIMQQggFAAAVOAAABNgosjnBSFChISsBgDwAAMAYpZyDUEqjFGMQSkmpUYoxCKWkVDkHoZSUWqucg1BKSq11EEpJqbUYOwilpNRajKWUlGKMMddQSkstxlhzai3GGHPNOaUWY60151wAAO6CAwDYgY0imxOMBBUashIAyAMAQBBSijHGGEMKMcaYY84hpBRjjDHnFGOMOeacc0oxxphzzjnGmHPOOeccY4w555xzjjHmnHPOOcecc84555xjzjnnnHPOMeecc8455wQAABU4AAAE2CiyOcFIUKEhKwGAcAAAgAjoOOecc845Nw5irbXWWmutNXJQa6211lprranWWmuttdZaa0211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaAJBvhQOA/4ONM6wknRWOBhcashIACAcAAIxhzEHnoIMOQsOUcxBCCCGEEBqmIJQSQimlpJRBJyWlUlJKKaXMQSkplZJSSql1UlJqLaXWWoutk5JSSyml1lqLHYRUUmqttdhi6yCklFJrrbUYYygltdZaizHGGEMpKbXWWowx1lhKaam1GGOMMcZSUkqtxRhjjDGWlFqLrcUYY4y1pNRabDHGGmONBQBwNzgAQCTYOMNK0lnhaHChISsBgJAAAAQhxpxzzjnoHIQQKcWYc845ByGEECKlGHPOOecghBBCxphzzkEIIYQQQsgYc845CCGEEEIInXPOQQghhBBCCKFzzjkIIYQQQgghdM5BCCGEEEIIIYTOOQghhBBCCCGE0EEIIYQQQgghhBI6CCGEEEIIIYQQQgghhBBCCCGEUEoIIYQQQgghhBBCKCGEEEIIIYQSQighhBBCCCGUEEIJoYQQQgghhFJKKKGUEEIIIYRQSiglhFIAAMCBAwBAgBF0klFlETaacOEBKDRkJQBABgCAQI019hZrZJRykErLJUJKOSmxl0op5SC0GjOljFKMaskYU0oxibmEDimkpJbQOaWQUZRSSyWECEFpOcYYO8YAAAAQBAAYiJCZQKAACgxkAMABQoIUAFBYYOgYLgICcgkZBQaFY8I56bQBAAhCZIZIRCwGiQnVQFExHQAsLjDkA0CGxkbaxQV0GeCCLu46EEIQghDE4gAKSMDBCTc88YYn3OAEnaJSBwEAAAAAgAAADwAAyQYQERHNHEeHxwdIiMgISYnJCUoAAAAAAAABwAcAQJICREREM8fR4fEBEiIyQlJicoISAAAAAAAAAAAABAQEAAAAAAACAAAABARPZ2dTAAQAUAAAAAAAAHy0Rw8CAAAAM9b1gx07OP//Jt3R1MkrPFBE/4XNu6IBAQEBAQEBAQEBAWwxrxel5/pu/i/k6HXxyddTdq1/q6iN/VFBsBnY+gsY1FYdR3fd+3v2v5o/L70jkaxesZ6GqDIZ5+wAfD2vR+zwjf9v8qfzDad2DfMlSdrIRA0S6lqtZNqE0+tO2omDzR6zcP9oOT9av36WF/a3KeydQgEaR8RLleOlfyxJ9ePixmIL7dMvff3uG/M837+ad977yb8ZJzPD193DHgAYAMAeAAAAYAcAcOV49fNqNpt3pzsAgFdx/6N5dt/3ETfm/DeH+x+9EeZ/mHwzDHMPA723P7lrfovhaGPvX007bm5/Ms6b3/of+48AAHiT4zr648Rhi/t5nucAaH0BSABAbltb/fd7XqtvK3tja71qyATzZPv8dvX+SAVNr+z5MTVfNRuf3KfL9a7CkH38sjM//MHCMOQ0rq53mr/p8cfZyzAY6ocD07OHuTBtWhxPz1zfedn6y/1lw5A9j6b3PzORopOm2bvIaKJjz59OnLrc92MLO42rvuIjnOowae/CycqnNty4u5Jn6S7V8DaB/vfRfiK0jw5z/pSeh7KS5SsOe7XZ4OXhutvo1UEy6/ya11IO++r7vu/rnV8743Lfg7TmalTtLpU+H2+nnNjxd88wdYdDP8Fay8Bi+3L7/GJfXyldubpVna33+ZnkuYer56m4ycxss96sC7qwXtIzOfg7IiW9+54uHgxm3K1OCTnO5h04fnmhjyNs58UvHl+we2650m7dem/+2b2tKu+xwxUXq6QYVlwu3m/C+Z9uvj+n/8kd8xxO7zov0dTP7mwHzy0tGhP28S2v133IOjTowdYN2SfTjGHaHwp1MUD+pA1F9zl0h8/z4u7uPi+Wn7qEh48r/uppZLb74/3RPUN+DDlEYpiuMSubMZ+LBd42zNy76IC3/84x2xxbDOQwLiPf35/lX2cogMEBUdeJzkbwmAEA0PAfhh7Xd8bSY/PorOee44bbcMT2u1fFc37m7XoBQHQd1rpWAGm99WOrr2GYAAC+0ZYhHc+CwD5JJz+DpwvmPDAYsNr/+lQ9chiFAXl3C1KA9T5lCxibjUiV/2pFTtAG/DT2ZCW+aSvjo+JDPFoIADP3691c+MmKGUYGtK68p9yKHbMzALyIFgtty3dvlGoYAAD+EMfF2I9kyd07Iw/h85H3suTMdGZFo67U6Sn/LqUPT2NvaEMHXjcEt1H0gfWf22lSVjFgxWAj/QAAnA0wkKCOltGH0DApAACAhm8vNoRsCne/7bsC2DrgUiAg6ZPhIUBDgJ/koqRuFADyHFscZ8RGBCJvawcwGNR7GnNdw5cL3dNkeIRTw5swnUTSWptDOHLAW5wW3sKYRYsEmM/ezUvZE/Ny0VfRbkzlYZrppBk/T5E5CSItCbjfkxFI6wdJmp9WAfJmvz4fDqclBrw+qp279vrYaQEACbBOeIcTnIx1CPnRb1ub0SrThopXhBBo4hlAveTGVwAeN4T7LhpBt+d56eDAwW4UvqMAzgAMJPA9uxqQDs01GAAAUD0P590f2dXnL2Wa4963LmfOXX/+bOt6j9DMq6XsG0USXPgmUhc2qhWWYRmwSEMYYAgAjJQOpReRbiNtk09YSUaVLb+it4UEjJMY66ffNJ+yKpwciUQ+KbHxUKbpyzSsd7P+lXin1d+m1febq1WTxRrppvvac9c3BRR/5uKsAk8OxRHgVfPco+BYujMkdVoxhV07JXrXV08dxLioymNPrpyyZ8MaaO5m7xtuN5x7ljXoADY39O9Fzsu6nkj+rMID+FNsb5fWPuExVAF+C2sEkAYpMAMAAAtLJ7f7Qm/Gmsn3W79mjdkwLmpH4y+NIa42vZxoYQsNTXYYewQ2zMoAlAO2X7K/wthWUrrDuB1K0gFOKLvnUIiWTySkx1rjzHJBiOm54qgIZ5NaQlXoWJsuiMPRfT1FlT8vsguRJ6kvJ13wJ58TbUUMPp/dIrYOYjzfhV6QiDdrwFuMdDe2/5FYGV3Qe/CTTPTd5n9VpsWgVrOvkxv3Xad3K0sIAfQEd164vbZWCUhrbQzPAjEDJrRgElZjd5PgvfjmZpNJfoelCJ5mGO89aQDkEEvOQT+YeNoD19K9UQsxVwgvzgVYsrKUMtkLXyQj58l6aekuzX99dktu340OzNZDTNHwxJQ1JIRjmQLcEHetZPhW3PERKcJxBwUA+I/z/FZgMxRzEDN88we57YNX13XbdevvrcuC3vtXHb24X0fMjlBuWBql2rV3TvejFZRWf57dxkJeL88ay26mAQwld9/MaI/jrwT7XbAVwh0UAKARfgAFFvqrVkknjfHu7Pnnbut5gKAOyvSu4knTdGt56bJ0lc5/grdJj/LPkaBXKCUBOjdcvrtcczXdotWfYcW4fcAzfVV973h5VP48nfBx/n4TwzzknF2x9ZFWXrMDAPjP529M5wCGIe9n7l9N53kGnC82H3cqKJwfvXFtDiAP7RtA2lnAKwd0AAMehE80AABAfrCoefyYyOLuUea6pLKK8P2qjT6e/FyuyidfL6daR98lZzve2I2qXUhDDnI6dfyyz/YzXrH+RudFdJxr0gkvvp9hAm0DwYeLnJTqNgCf8W57nPVzWe50U0y69/R1S21VYefutKNA7lH+7azRb4396o9q9++ds+///lmuj4SNibEH+VauxFo/b18ek3A0ukWzlXLXy5f23zOPVYfjJX0sPnnV3UUetkI5OCXAr3e75ul7GYjuQuoWuotd05AtTsJfFxu3E/XOdo0+2e3ZXsd4MvMNaRYIF3rR2+gYxxL/C++OFN4ftP/j4PJ1nUWEBL9+rAsrwNSd19JX6KNy+j1K1ySUi9OKHWKg+dLZvk08Y2llDJmkFQz3D1pzY9V1DXKTzpulAF43PH4OOQrTaPo4SSJw6DWb9Uax+0JPFmjoyaUQzAwAAGDoer/3Pcns+mL52XPypTD/Z/NsUX15nvuhoAwA6qJ/N5Ew3/pe0z1yrLEIOQll4X3Fg5D2K7ke5+os0XsRTLrmgT+xjudIleXcPHWYxbH7owSAGk9Dl30T6Q2YswDmC88jBoDjS1RZAdorbt6uVq31UGiyQLWsh1tDftrCKLwI1JeJKlgE8baAuce7DtMET4pQw1/4o+2/rNUXa3LkOmrPFQ58gJ60vPUhAgA+N/zefJUZBBqKChwAPNQRxGG6oZgCAAAOVp5jfco7lWx1XVvnFRk7Z3cPn5LT+OVAs5lXZ6ZkX0ZpPOw6yjP07+pDfXrUa3CoN2+9H7xA71/GoQrgaS2Whh0p1fQnOMh1P1DjsUqXMK0FEe1sobVWtJFG2Np99DgrTUnqXLcXGHaz30LVWL5dBV9IOj2i05ggDny2ZZyLlpKEjvA934x1uoChEnqJJo1qDM2FbIos9BXbu9YsyG6cgIccXjf835uvskEAA9BTtrC9CJdSAACw94n/0X4M3ZnYHsNEFrw+//jVAfIcCoDHEOY4VqvIQn9/vS6al5czthCAo+CruWXUX2/nVfLlUvVN/0iLIf+SnSFzLBa3wIs2NtBaGgPCf4UiXjRKutPelqB8x4tmGJmcQfHthGaXyhEZGlYwO935o6zILHld/iVrVrbEN0xL5OKOPnfAsJ4JQdPJ0eQBDg4ODg4ODg4ODg4=",
+};
+
+    const savedSfx = localStorage.getItem('pipboy_sfx_enabled');
+    let sfxEnabled = savedSfx !== null ? (savedSfx === '1' || savedSfx === 'true') : true;
+    let _lastHoveredTarget = null;
+    const pipAudioCache = {};
+
+    function updateSfxUI() {
+      const btn = document.getElementById('btnToggleSfx');
+      if (btn) {
+        btn.textContent = sfxEnabled ? '[ 🔊 SFX ]' : '[ 🔇 SFX ]';
+        btn.style.color = sfxEnabled ? 'var(--pip-green)' : 'var(--pip-dim)';
+        btn.style.borderColor = sfxEnabled ? 'var(--pip-dim)' : '#333';
+        btn.style.opacity = sfxEnabled ? '1' : '0.6';
+      }
+    }
+
+    // Pre-cache Audio instances for zero-latency instant playback
+    for (const [key, dataUri] of Object.entries(PIP_SOUNDS_B64)) {
+      try {
+        const a = new Audio(dataUri);
+        a.preload = 'auto';
+        pipAudioCache[key] = a;
+      } catch (e) {}
+    }
+
+    function playPipSound(name, volume = 0.4) {
+      if (!sfxEnabled) return;
+      try {
+        const src = pipAudioCache[name];
+        if (src) {
+          const snd = src.cloneNode();
+          snd.volume = volume;
+          snd.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function togglePipSfx(explicitVal = null, persist = true) {
+      if (explicitVal !== null) {
+        sfxEnabled = Boolean(explicitVal);
+      } else {
+        sfxEnabled = !sfxEnabled;
+      }
+      localStorage.setItem('pipboy_sfx_enabled', sfxEnabled ? '1' : '0');
+      updateSfxUI();
+      if (persist) {
+        fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sfx_enabled: sfxEnabled })
+        }).catch(() => {});
+      }
+      if (sfxEnabled && explicitVal === null) playPipSound('click', 0.5);
+    }
+
+    // Actualización inmediata sin parpadeo
+    updateSfxUI();
+    document.addEventListener('DOMContentLoaded', updateSfxUI);
+
+    // =========================================================================
+    // PIP-BOY MUTARACHA EXTERMINATOR (NON-INTRUSIVE AMBIENT PATROL & VATS)
+    // Vault Boy patrols & squashes radroaches with 100% click-through overlay
+    // =========================================================================
+    const savedHunt = localStorage.getItem('pipboy_vats_hunt');
+    let vatsHuntEnabled = savedHunt !== null ? (savedHunt === '1' || savedHunt === 'true') : true;
+    let huntPatrolInterval = null;
+    let huntRoachTimer = null;
+    let vbElem = null;
+    let vbX = 40;
+    let vbDirection = 1; // 1 = right, -1 = left
+    let vbState = 'patrol'; // 'patrol', 'aiming', 'thumbsup'
+    let activeRoach = null;
+
+    const VAULT_BOY_SVG = `
+    <svg viewBox="0 0 54 60" width="44" height="48" fill="currentColor">
+      <!-- Hair: Swooped blonde pompadour -->
+      <path d="M14 20 C11 11, 19 4, 30 4 C40 4, 43 13, 39 19 C38 12, 33 8, 25 9 C19 10, 15 15, 14 20 Z" fill="currentColor"/>
+      <path d="M29 9 C35 11, 38 15, 36 21 C33 21, 31 18, 29 16 Z" fill="currentColor"/>
+      <!-- Head -->
+      <path d="M18 19 C18 13, 34 13, 34 19 C34 25, 30 29, 26 29 C21 29, 18 25, 18 19 Z" fill="transparent" stroke="currentColor" stroke-width="2"/>
+      <!-- Eye & Wink -->
+      <circle class="vb-eye" cx="24" cy="18" r="1.5" fill="currentColor"/>
+      <path class="vb-wink" d="M30 18 L34 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="vb-mouth" d="M22 22 Q27 27 32 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Vault Suit Torso -->
+      <path d="M19 28 L33 28 L35 41 L17 41 Z" fill="currentColor"/>
+      <path d="M25 28 L27 28 L27 41 L25 41 Z" fill="var(--pip-bg)"/>
+      <path d="M20 34 L32 34 L32 36 L20 36 Z" fill="var(--pip-bg)"/>
+      <!-- Weapon Arm -->
+      <g class="vb-arm-weapon">
+        <path d="M32 31 L41 31 L43 28 L51 28 L51 33 L44 33 L43 37 L38 37 L32 35 Z" fill="currentColor"/>
+        <circle cx="50" cy="30" r="1.5" fill="#fff" class="vb-muzzle"/>
+      </g>
+      <!-- Thumbs Up Arm -->
+      <g class="vb-arm-thumb" style="display:none;">
+        <path d="M18 32 L11 27 L9 20 L13 20 L15 24 L19 29 Z" fill="currentColor"/>
+        <circle cx="10" cy="19" r="3.5" fill="currentColor"/>
+        <rect x="8" y="12" width="3.5" height="7" rx="1.5" fill="currentColor"/>
+        <path d="M9 10 L10 7 L11 10 L14 11 L11 12 L10 15 L9 12 L6 11 Z" fill="#fff"/>
+      </g>
+      <!-- Legs -->
+      <g class="vb-leg-left">
+        <rect x="19" y="41" width="5.5" height="13" rx="2" fill="currentColor"/>
+        <rect x="17" y="51" width="8" height="4" rx="1.5" fill="currentColor"/>
+      </g>
+      <g class="vb-leg-right">
+        <rect x="27.5" y="41" width="5.5" height="13" rx="2" fill="currentColor"/>
+        <rect x="27.5" y="51" width="8" height="4" rx="1.5" fill="currentColor"/>
+      </g>
+    </svg>`;
+
+    const RADROACH_SVG = `
+    <svg viewBox="0 0 38 24" width="32" height="20" fill="currentColor">
+      <path class="r-antenna" d="M8 10 Q2 5 -3 2" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path class="r-antenna" d="M8 14 Q2 19 -3 22" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M10 8 Q6 12 10 16 Z" fill="currentColor"/>
+      <circle cx="8" cy="10" r="1.2" fill="var(--pip-bg)"/>
+      <circle cx="8" cy="14" r="1.2" fill="var(--pip-bg)"/>
+      <ellipse cx="23" cy="12" rx="13" ry="8" fill="currentColor"/>
+      <path d="M15 6 Q19 12 15 18 M21 5 Q25 12 21 19 M27 6 Q31 12 27 18" stroke="var(--pip-bg)" stroke-width="1.5" fill="none"/>
+      <g class="r-leg-1">
+        <path d="M14 6 L10 0 M21 5 L20 -1 M28 6 L30 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g class="r-leg-2">
+        <path d="M14 18 L10 24 M21 19 L20 25 M28 18 L30 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+
+    function updateHuntUI() {
+      const btn = document.getElementById('btnToggleHunt');
+      if (btn) {
+        btn.textContent = vatsHuntEnabled ? '[ 🪳 VATS ]' : '[ 🪳 OFF ]';
+        btn.style.color = vatsHuntEnabled ? 'var(--pip-green)' : 'var(--pip-dim)';
+        btn.style.borderColor = vatsHuntEnabled ? 'var(--pip-dim)' : '#333';
+        btn.style.opacity = vatsHuntEnabled ? '1' : '0.6';
+      }
+    }
+
+    function toggleMutarachaHunt(explicitVal = null, persist = true) {
+      if (explicitVal !== null) {
+        vatsHuntEnabled = Boolean(explicitVal);
+      } else {
+        vatsHuntEnabled = !vatsHuntEnabled;
+      }
+      localStorage.setItem('pipboy_vats_hunt', vatsHuntEnabled ? '1' : '0');
+      updateHuntUI();
+      if (persist) {
+        fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ vats_hunt: vatsHuntEnabled })
+        }).catch(() => {});
+      }
+      if (vatsHuntEnabled) {
+        initPatrol();
+        if (explicitVal === null) {
+          spawnMutarachaNow();
+        }
+      } else {
+        stopPatrol();
+      }
+    }
+
+    function playLaserSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.13);
+      } catch(e) {}
+    }
+
+    function createGooExplosion(x, container) {
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'goo-particle';
+        p.style.left = `${x}px`;
+        p.style.bottom = `10px`;
+        container.appendChild(p);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 10 + Math.random() * 20;
+        const destX = Math.cos(angle) * dist;
+        const destY = Math.sin(angle) * dist;
+
+        p.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${destX}px, ${-Math.abs(destY)}px) scale(0)`, opacity: 0 }
+        ], {
+          duration: 400 + Math.random() * 200,
+          fill: 'forwards'
+        });
+        setTimeout(() => p.remove(), 650);
+      }
+    }
+
+    function initPatrol() {
+      const huntLayer = document.getElementById('pipboyHuntLayer');
+      if (!huntLayer) {
+        setTimeout(initPatrol, 200);
+        return;
+      }
+      if (!vatsHuntEnabled) return;
+
+      huntLayer.innerHTML = '';
+      vbElem = document.createElement('div');
+      vbElem.className = 'vb-runner vb-walking';
+      vbElem.innerHTML = VAULT_BOY_SVG;
+      vbElem.style.left = `${vbX}px`;
+      vbElem.style.transform = `scaleX(${vbDirection})`;
+      huntLayer.appendChild(vbElem);
+
+      if (huntPatrolInterval) clearInterval(huntPatrolInterval);
+      huntPatrolInterval = setInterval(updatePatrol, 25);
+
+      if (huntRoachTimer) clearInterval(huntRoachTimer);
+      huntRoachTimer = setInterval(() => {
+        if (!document.hidden && vatsHuntEnabled && !activeRoach && vbState === 'patrol') {
+          spawnMutarachaNow();
+        }
+      }, 9500);
+    }
+
+    function stopPatrol() {
+      if (huntPatrolInterval) clearInterval(huntPatrolInterval);
+      if (huntRoachTimer) clearInterval(huntRoachTimer);
+      const huntLayer = document.getElementById('pipboyHuntLayer');
+      if (huntLayer) huntLayer.innerHTML = '';
+      vbElem = null;
+      activeRoach = null;
+      vbState = 'patrol';
+    }
+
+    function updatePatrol() {
+      if (!vbElem || !vatsHuntEnabled) return;
+      const huntLayer = document.getElementById('pipboyHuntLayer');
+      if (!huntLayer) return;
+      const layerW = huntLayer.offsetWidth || 400;
+
+      if (vbState === 'patrol') {
+        vbX += vbDirection * 1.6;
+        vbElem.style.left = `${vbX}px`;
+
+        if (activeRoach) {
+          const roachX = activeRoach.x;
+          const dist = Math.abs(roachX - vbX);
+          if ((roachX > vbX && vbDirection === -1) || (roachX < vbX && vbDirection === 1)) {
+            vbDirection *= -1;
+            vbElem.style.transform = `scaleX(${vbDirection})`;
+          }
+          if (dist <= 130 && dist >= 50) {
+            engageRoach();
+            return;
+          }
+        }
+
+        if (vbDirection === 1 && vbX >= layerW - 55) {
+          vbDirection = -1;
+          vbElem.style.transform = `scaleX(${vbDirection})`;
+        } else if (vbDirection === -1 && vbX <= 5) {
+          vbDirection = 1;
+          vbElem.style.transform = `scaleX(${vbDirection})`;
+        }
+      }
+    }
+
+    function spawnMutarachaNow() {
+      const huntLayer = document.getElementById('pipboyHuntLayer');
+      if (activeRoach || !huntLayer || !vatsHuntEnabled) return;
+      const layerW = huntLayer.offsetWidth || 400;
+
+      const rDir = vbDirection === 1 ? -1 : 1;
+      let rX = vbDirection === 1 
+        ? Math.min(layerW - 40, vbX + 160 + Math.random() * 80)
+        : Math.max(10, vbX - 160 - Math.random() * 80);
+
+      const roachEl = document.createElement('div');
+      roachEl.className = 'radroach roach-scuttle';
+      roachEl.innerHTML = RADROACH_SVG;
+      roachEl.style.left = `${rX}px`;
+      roachEl.style.transform = `scaleX(${rDir})`;
+      huntLayer.appendChild(roachEl);
+
+      activeRoach = { el: roachEl, x: rX, dir: rDir };
+    }
+
+    function engageRoach() {
+      const huntLayer = document.getElementById('pipboyHuntLayer');
+      if (!activeRoach || vbState !== 'patrol' || !huntLayer) return;
+      vbState = 'aiming';
+      vbElem.classList.remove('vb-walking');
+
+      const roachX = activeRoach.x;
+
+      const vats = document.createElement('div');
+      vats.className = 'vats-bracket';
+      vats.textContent = '[ 95% MUTARACHA ]';
+      vats.style.left = `${roachX - 25}px`;
+      huntLayer.appendChild(vats);
+
+      activeRoach.el.classList.remove('roach-scuttle');
+
+      setTimeout(() => {
+        vats.remove();
+
+        playLaserSfx();
+        const laser = document.createElement('div');
+        laser.className = 'laser-bolt';
+        const muzzleX = vbDirection === 1 ? vbX + 44 : vbX;
+        const targetX = roachX + 16;
+        const len = Math.abs(targetX - muzzleX);
+
+        laser.style.left = `${Math.min(muzzleX, targetX)}px`;
+        laser.style.width = `${len}px`;
+        huntLayer.appendChild(laser);
+
+        setTimeout(() => {
+          laser.remove();
+
+          if (activeRoach && activeRoach.el) {
+            activeRoach.el.remove();
+          }
+          playPipSound('action', 0.4);
+          createGooExplosion(roachX + 16, huntLayer);
+
+          const xp = document.createElement('div');
+          xp.className = 'xp-float';
+          xp.textContent = '+15 XP ☢ MUTARACHA';
+          xp.style.left = `${roachX - 30}px`;
+          huntLayer.appendChild(xp);
+
+          vbState = 'thumbsup';
+          const armW = vbElem.querySelector('.vb-arm-weapon');
+          const armT = vbElem.querySelector('.vb-arm-thumb');
+          if (armW && armT) {
+            armW.style.display = 'none';
+            armT.style.display = 'block';
+          }
+          vbElem.style.transform = `scale(1.15) scaleX(${vbDirection})`;
+
+          setTimeout(() => {
+            xp.remove();
+            if (armW && armT) {
+              armW.style.display = 'block';
+              armT.style.display = 'none';
+            }
+            vbElem.classList.add('vb-walking');
+            vbElem.style.transform = `scaleX(${vbDirection})`;
+            vbState = 'patrol';
+            activeRoach = null;
+          }, 1100);
+
+        }, 80);
+      }, 350);
+    }
+
+    updateHuntUI();
+    function startHuntBootstrap() {
+      updateHuntUI();
+      if (vatsHuntEnabled) {
+        initPatrol();
+        setTimeout(spawnMutarachaNow, 1500);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startHuntBootstrap);
+    } else {
+      startHuntBootstrap();
+    }
+
+    // Attach Event Listeners for genuine Pip-Boy UI feedback
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target.closest('button, .type-btn, .day-tab-btn, .cal-day:not(.empty), .cal-nav-btn, .version-badge, .toggle-switch, .history-item, .pip-color-dot');
+      if (target && target !== _lastHoveredTarget) {
+        _lastHoveredTarget = target;
+        playPipSound('hover', 0.28);
+      }
+    }, { passive: true });
+
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('button, .type-btn, .day-tab-btn, .cal-day, .cal-nav-btn, .version-badge, .toggle-switch, .history-item, .pip-color-dot')) {
+        _lastHoveredTarget = null;
+      }
+    }, { passive: true });
+
+    document.addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('.btn-entrada, .btn-salida, .btn-save-sched, .btn-modal-confirm, .btn-auth-main');
+      if (actionBtn) {
+        playPipSound('action', 0.6);
+        return;
+      }
+      const cancelBtn = e.target.closest('.btn-cancel-sched, .btn-modal-cancel');
+      if (cancelBtn) {
+        playPipSound('cancel', 0.5);
+        return;
+      }
+      const tabBtn = e.target.closest('.type-btn, .day-tab-btn, .cal-day:not(.empty), .cal-nav-btn');
+      if (tabBtn) {
+        playPipSound('tab', 0.45);
+        return;
+      }
+      const normalBtn = e.target.closest('button, .version-badge, .toggle-switch, .pip-color-dot');
+      if (normalBtn) {
+        playPipSound('click', 0.45);
+      }
+    }, { passive: true });
+    let currentType = 'Cliente';
+    let isLoggedIn = false;
+    let selectedDayIdx = 0; // 0=Lunes
+    const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const dayShorts = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+
+    // Estructura local de horarios
+    let configState = {
+      auto_enabled: false,
+      salida_programada_hoy: null,
+      dias_config: {
+        "0": { nombre: "Lunes", activo: true, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "1": { nombre: "Martes", activo: true, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "2": { nombre: "Miércoles", activo: true, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "3": { nombre: "Jueves", activo: true, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "4": { nombre: "Viernes", activo: true, partido: false, entrada_1: "08:00", salida_1: "15:00", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "5": { nombre: "Sábado", activo: false, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" },
+        "6": { nombre: "Domingo", activo: false, partido: false, entrada_1: "08:00", salida_1: "16:30", entrada_2: "15:30", salida_2: "19:00", tipo: "Cliente" }
+      }
+    };
+
+    function setType(type, elem) {
+      currentType = type;
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      elem.classList.add('active');
+      log(`Modalidad: ${type}`);
+    }
+
+    function log(msg) {
+      const box = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString();
+      box.innerHTML += `<div>[${time}] ${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderUserUI(usuario) {
+      const mainContainer = document.getElementById('mainContainer');
+      const loginScreen = document.getElementById('loginScreen');
+      const mainAppContent = document.getElementById('mainAppContent');
+      const avatar = document.getElementById('userAvatar');
+      const nameEl = document.getElementById('userName');
+      const emailEl = document.getElementById('userEmail');
+      const btnAuth = document.getElementById('btnAuthAction');
+
+      if (usuario && usuario.conectado) {
+        isLoggedIn = true;
+        if (mainContainer) mainContainer.classList.add('authenticated');
+        if (loginScreen) loginScreen.style.display = 'none';
+        if (mainAppContent) mainAppContent.style.display = 'block';
+
+        if (nameEl) nameEl.textContent = usuario.nombre || 'USUARIO CONECTADO';
+        if (emailEl) emailEl.textContent = usuario.correo || 'SESIÓN ACTIVA';
+
+        const parts = (usuario.nombre || 'U').split(' ');
+        const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]) : parts[0].substring(0, 2);
+        if (avatar) {
+          avatar.textContent = initials.toUpperCase();
+        }
+
+        if (btnAuth) {
+          btnAuth.textContent = 'CERRAR SESIÓN';
+          btnAuth.className = 'btn-auth btn-auth-logout';
+        }
+
+        updateScheduleBanner(configState);
+      } else {
+        isLoggedIn = false;
+        if (mainContainer) mainContainer.classList.remove('authenticated');
+        if (mainAppContent) mainAppContent.style.display = 'none';
+        if (loginScreen) loginScreen.style.display = 'block';
+      }
+    }
+
+    async function toggleAuth() {
+      if (isLoggedIn) {
+        log('Cerrando sesión...');
+        try {
+          const res = await fetch('/api/logout', { method: 'POST' });
+          await res.json();
+          log('Sesión cerrada.');
+          renderUserUI({ conectado: false });
+          document.getElementById('statusVal').textContent = 'DESCONECTADO';
+          document.getElementById('statusTime').textContent = '--:--';
+          renderHistory([]);
+        } catch (e) {
+          log('Error al cerrar sesión.');
+        }
+      } else {
+        const portalInput = document.getElementById('portalUrlInput');
+        if (portalInput) {
+          const enteredUrl = portalInput.value.trim();
+          if (enteredUrl && !enteredUrl.toLowerCase().startsWith('https://')) {
+            log('⚠️ La URL del portal debe comenzar por https://');
+            return;
+          }
+          if (enteredUrl && enteredUrl !== (configState.portal_url || '')) {
+            await fetch('/api/config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ portal_url: enteredUrl })
+            });
+            configState.portal_url = enteredUrl;
+          }
+        }
+        log('Abriendo Edge para iniciar sesión SSO...');
+        const btnAuth = document.getElementById('btnAuthAction');
+        const btnMain = document.getElementById('btnMainLogin');
+        if (btnAuth) btnAuth.disabled = true;
+        if (btnMain) btnMain.disabled = true;
+        try {
+          const res = await fetch('/api/login');
+          const data = await res.json();
+          if (data.status === 'success') {
+            log('✅ Sesión iniciada con éxito.');
+            if (data.usuario) renderUserUI(data.usuario);
+            if (data.ultimo_fichaje) updateStatusUI(data.ultimo_fichaje);
+            if (data.fichajes_hoy) renderHistory(data.fichajes_hoy);
+          } else {
+            log(`⚠️ ${data.message || 'Error en inicio de sesión'}`);
+          }
+        } catch (e) {
+          log('Error al iniciar sesión.');
+        } finally {
+          if (btnAuth) btnAuth.disabled = false;
+          if (btnMain) btnMain.disabled = false;
+        }
+      }
+    }
+
+    function renderHistory(fichajes) {
+      const container = document.getElementById('historyList');
+      const countEl = document.getElementById('historyCount');
+      if (!Array.isArray(fichajes) || fichajes.length === 0) {
+        container.innerHTML = '<div style="font-size:0.72rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:10px;">SIN PICADAS HOY</div>';
+        countEl.textContent = '0 picadas';
+        return;
+      }
+
+      countEl.textContent = `${fichajes.length} picadas`;
+      container.innerHTML = '';
+      fichajes.forEach(f => {
+        const isEntrada = f.tipo === 'entrada';
+        const tagClass = isEntrada ? 'tag-entrada' : 'tag-salida';
+        const icon = isEntrada ? '▲' : '▼';
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="history-tag ${tagClass}">${icon} ${f.tipo.toUpperCase()}</span>
+            <span class="history-loc">${f.ubicacion || 'Cliente'}</span>
+          </div>
+          <span class="history-time">${f.hora}</span>
+        `;
+        container.appendChild(row);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function updateStatusUI(fichaje) {
+      if (!fichaje) return;
+      const t = fichaje.tipo || 'ninguno';
+      const h = fichaje.hora || '--:--';
+      const el = document.getElementById('statusVal');
+      el.textContent = t.toUpperCase();
+      document.getElementById('statusTime').textContent = h ? `REGISTRO: ${h}` : 'SIN REGISTRO';
+      el.style.color = (t === 'entrada') ? '#1bf857' : (t === 'salida' ? '#ff4136' : '#ffb834');
+    }
+
+    function updateScheduleBanner(cfg) {
+      const banner = document.getElementById('scheduleBanner');
+      const btnCancel = document.getElementById('btnCancelSched');
+      if (!banner) return;
+      if (!isLoggedIn || !cfg) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      banner.style.display = 'flex';
+      const isAutoOn = !!cfg.auto_enabled;
+
+      if (!isAutoOn) {
+        banner.style.borderColor = '#47181c';
+        banner.style.background = '#1a0d0f';
+        document.getElementById('schedTitle').textContent = '⏸️ AUTOMATISMO EN PAUSA';
+        document.getElementById('schedDetail').textContent = 'Picadas programadas suspendidas';
+        if (btnCancel) btnCancel.style.display = 'none';
+        return;
+      }
+
+      if (cfg.festivo_hoy) {
+        banner.style.borderColor = '#5c4813';
+        banner.style.background = '#1f1908';
+        const motivo = (cfg.festivo_hoy.motivo || 'FESTIVO').toUpperCase();
+        document.getElementById('schedTitle').textContent = `🏖️ EXCEPCIÓN / ${motivo}`;
+        if (cfg.proxima_accion) {
+          document.getElementById('schedDetail').textContent = `Picadas pausadas hoy • Próx: ${cfg.proxima_accion.accion.toUpperCase()} @ ${cfg.proxima_accion.hora} (${cfg.proxima_accion.motivo})`;
+        } else {
+          document.getElementById('schedDetail').textContent = 'Picadas automáticas suspendidas por día festivo';
+        }
+        if (btnCancel) btnCancel.style.display = 'none';
+        return;
+      }
+
+      banner.style.borderColor = '#2a3547';
+      banner.style.background = '#111722';
+
+      if (cfg.proxima_accion) {
+        document.getElementById('schedTitle').textContent = `⏰ PRÓXIMO REGISTRO (${cfg.proxima_accion.motivo.toUpperCase()})`;
+        document.getElementById('schedDetail').textContent = `${cfg.proxima_accion.accion.toUpperCase()} @ ${cfg.proxima_accion.hora}`;
+        if (btnCancel) btnCancel.style.display = (cfg.proxima_accion.motivo.includes('puntual') || cfg.salida_programada_hoy) ? 'block' : 'none';
+      } else if (cfg.salida_programada_hoy) {
+        document.getElementById('schedTitle').textContent = '⏰ SALIDA PROGRAMADA';
+        document.getElementById('schedDetail').textContent = `SALIDA @ ${cfg.salida_programada_hoy}`;
+        if (btnCancel) btnCancel.style.display = 'block';
+      } else {
+        document.getElementById('schedTitle').textContent = '⏰ AUTOMATISMO ACTIVO';
+        document.getElementById('schedDetail').textContent = 'Sin registros pendientes hoy';
+        if (btnCancel) btnCancel.style.display = 'none';
+      }
+    }
+
+    async function toggleAutoSwitch(enabled) {
+      configState.auto_enabled = enabled;
+      const chk = document.getElementById('chkAutoEnabled');
+      if (chk) chk.checked = enabled;
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            auto_enabled: configState.auto_enabled,
+            dias_config: configState.dias_config
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          configState = data.config;
+          updateScheduleBanner(data.config);
+          log(enabled ? 'AUTO: ACTIVADO' : 'AUTO: EN PAUSA');
+        }
+      } catch (e) {
+        log('ERROR: FALLO AL ACTUALIZAR AUTO');
+      }
+    }
+
+    /* GESTIÓN DE PLANIFICACIÓN SEMANAL POR DÍAS */
+    function renderDaysTabs() {
+      const container = document.getElementById('daysTabsBar');
+      container.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const k = String(i);
+        const day = configState.dias_config[k] || {};
+        const btn = document.createElement('button');
+        btn.className = `day-tab-btn ${i === selectedDayIdx ? 'selected' : ''}`;
+        btn.onclick = () => selectDay(i);
+
+        const dotClass = day.activo ? 'active' : '';
+        const splitText = day.partido ? '<span class="day-tab-split">2T</span>' : '';
+
+        btn.innerHTML = `
+          <span>${dayShorts[i]}</span>
+          <div class="day-tab-dot ${dotClass}"></div>
+          ${splitText}
+        `;
+        container.appendChild(btn);
+      }
+    }
+
+    function selectDay(idx) {
+      selectedDayIdx = idx;
+      renderDaysTabs();
+      loadSelectedDayForm();
+    }
+
+    function loadSelectedDayForm() {
+      const k = String(selectedDayIdx);
+      const day = configState.dias_config[k] || {
+        nombre: dayNames[selectedDayIdx],
+        activo: selectedDayIdx < 5,
+        partido: false,
+        entrada_1: "08:00",
+        salida_1: "16:30",
+        entrada_2: "15:30",
+        salida_2: "19:00",
+        tipo: "Cliente"
+      };
+
+      document.getElementById('dayEditorTitle').textContent = `${dayNames[selectedDayIdx]}`;
+      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Día Laborable Activo' : 'Día No Laborable';
+      document.getElementById('chkDayActive').checked = !!day.activo;
+      document.getElementById('chkDayPartido').checked = !!day.partido;
+      document.getElementById('dayEntrada1').value = day.entrada_1 || '08:00';
+      document.getElementById('daySalida1').value = day.salida_1 || '16:30';
+      document.getElementById('dayEntrada2').value = day.entrada_2 || '15:30';
+      document.getElementById('daySalida2').value = day.salida_2 || '19:00';
+
+      const boxTramo2 = document.getElementById('boxTramo2');
+      boxTramo2.style.display = day.partido ? 'block' : 'none';
+      document.getElementById('slot1Title').textContent = day.partido ? 'Tramo 1 (Mañana)' : 'Tramo 1 (Jornada Continua)';
+
+      document.querySelectorAll('.day-type-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-type') === (day.tipo || 'Cliente'));
+      });
+    }
+
+    function togglePartidoMode() {
+      const isPartido = document.getElementById('chkDayPartido').checked;
+      const boxTramo2 = document.getElementById('boxTramo2');
+      boxTramo2.style.display = isPartido ? 'block' : 'none';
+      document.getElementById('slot1Title').textContent = isPartido ? 'Tramo 1 (Mañana)' : 'Tramo 1 (Jornada Continua)';
+      updateSelectedDayData();
+    }
+
+    function setDayType(tipo) {
+      document.querySelectorAll('.day-type-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-type') === tipo);
+      });
+      updateSelectedDayData();
+    }
+
+    let initialDayLoaded = false;
+    let isScheduleDirty = false;
+
+    function updateSelectedDayData() {
+      isScheduleDirty = true;
+      const k = String(selectedDayIdx);
+      if (!configState.dias_config[k]) configState.dias_config[k] = {};
+      const day = configState.dias_config[k];
+
+      day.nombre = dayNames[selectedDayIdx];
+      day.activo = document.getElementById('chkDayActive').checked;
+      day.partido = document.getElementById('chkDayPartido').checked;
+      day.entrada_1 = document.getElementById('dayEntrada1').value;
+      day.salida_1 = document.getElementById('daySalida1').value;
+      day.entrada_2 = document.getElementById('dayEntrada2').value;
+      day.salida_2 = document.getElementById('daySalida2').value;
+
+      const activeTypeBtn = document.querySelector('.day-type-btn.active');
+      day.tipo = activeTypeBtn ? activeTypeBtn.getAttribute('data-type') : 'Cliente';
+
+      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Día Laborable Activo' : 'Día No Laborable';
+      renderDaysTabs();
+    }
+
+    function copiarALaborables() {
+      isScheduleDirty = true;
+      const k = String(selectedDayIdx);
+      const src = configState.dias_config[k];
+      if (!src) return;
+
+      for (let i = 0; i <= 4; i++) {
+        const destKey = String(i);
+        configState.dias_config[destKey] = {
+          ...JSON.parse(JSON.stringify(src)),
+          nombre: dayNames[i],
+          activo: true
+        };
+      }
+      log(`COPIADO: HORARIO DE ${dayNames[selectedDayIdx].toUpperCase()} A LUNES-VIERNES.`);
+      renderDaysTabs();
+    }
+
+    async function guardarHorario() {
+      updateSelectedDayData();
+      configState.auto_enabled = document.getElementById('chkAutoEnabled').checked;
+
+      const btn = document.querySelector('.btn-save-sched');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ GUARDANDO...';
+      }
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            auto_enabled: configState.auto_enabled,
+            dias_config: configState.dias_config,
+            festivos: configState.festivos || [],
+            pipboy_theme: currentPipTheme,
+            sfx_enabled: sfxEnabled,
+            vats_hunt: vatsHuntEnabled
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          isScheduleDirty = false;
+          configState = data.config;
+          updateScheduleBanner(data.config);
+          renderDaysTabs();
+          renderCalendar();
+          renderHolidaysList();
+          log('💾 HORARIOS GUARDADOS Y PERSISTIDOS.');
+          if (btn) {
+            btn.textContent = '✅ ¡GUARDADO CON ÉXITO!';
+            btn.style.background = '#00ff88';
+            btn.style.color = '#000';
+            setTimeout(() => {
+              btn.textContent = '💾 Guardar Configuración';
+              btn.style.background = '';
+              btn.style.color = '';
+              btn.disabled = false;
+            }, 2000);
+          }
+        }
+      } catch (e) {
+        log('ERROR: FALLO AL GUARDAR HORARIO.');
+        if (btn) {
+          btn.textContent = '💾 Guardar Configuración';
+          btn.disabled = false;
+        }
+      }
+    }
+
+    async function loadConfig(isPeriodic = false) {
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        if (data.config) {
+          if (data.config.pipboy_theme && data.config.pipboy_theme !== currentPipTheme) {
+            applyPipTheme(data.config.pipboy_theme, false);
+          }
+          if (typeof data.config.sfx_enabled === 'boolean') {
+            if (localStorage.getItem('pipboy_sfx_enabled') === null) {
+              togglePipSfx(data.config.sfx_enabled, false);
+            }
+          }
+          if (typeof data.config.vats_hunt === 'boolean') {
+            if (localStorage.getItem('pipboy_vats_hunt') === null) {
+              toggleMutarachaHunt(data.config.vats_hunt, false);
+            }
+          }
+          // Primera carga inicial de la página
+          if (!initialDayLoaded) {
+            configState = data.config;
+            const pInput = document.getElementById('portalUrlInput');
+            if (pInput && configState.portal_url) pInput.value = configState.portal_url;
+            const chk = document.getElementById('chkAutoEnabled');
+            if (chk) chk.checked = !!configState.auto_enabled;
+
+            const todayWeekday = (new Date().getDay() + 6) % 7;
+            selectedDayIdx = todayWeekday;
+            initialDayLoaded = true;
+
+            renderDaysTabs();
+            loadSelectedDayForm();
+            renderCalendar();
+            renderHolidaysList();
+            updateScheduleBanner(configState);
+            return;
+          }
+
+          // Refresco periódico en segundo plano:
+          // NUNCA reiniciar el día seleccionado ni los campos que el usuario esté editando
+          if (!isScheduleDirty) {
+            configState.dias_config = data.config.dias_config;
+            configState.auto_enabled = data.config.auto_enabled;
+            const chk = document.getElementById('chkAutoEnabled');
+            if (chk && document.activeElement !== chk) {
+              chk.checked = !!configState.auto_enabled;
+            }
+            renderDaysTabs();
+          }
+
+          // Sincronizar estado dinámico del automatismo y festivos
+          configState.festivos = data.config.festivos || [];
+          configState.festivo_hoy = data.config.festivo_hoy;
+          configState.proxima_accion = data.config.proxima_accion;
+          configState.salida_programada_hoy = data.config.salida_programada_hoy;
+          configState.fecha_programada_hoy = data.config.fecha_programada_hoy;
+
+          renderCalendar();
+          renderHolidaysList();
+          updateScheduleBanner(configState);
+        }
+      } catch (e) { }
+    }
+
+    /* GESTIÓN DE FESTIVOS Y CALENDARIO INTERACTIVO */
+    let calDate = new Date();
+    let calSelectedDate = null;
+
+    const MONTH_NAMES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    function getTodayStr() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d = String(today.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function purgePastFestivos() {
+      const todayStr = getTodayStr();
+      if (!configState || !Array.isArray(configState.festivos)) return false;
+      const initialCount = configState.festivos.length;
+      configState.festivos = configState.festivos.filter(f => {
+        const d = typeof f === 'string' ? f : (f.fecha || '');
+        return d && d >= todayStr;
+      });
+      return configState.festivos.length !== initialCount;
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calDaysGrid');
+      const titleEl = document.getElementById('calMonthTitle');
+      if (!grid || !titleEl) return;
+
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      titleEl.textContent = `${MONTH_NAMES[month]} ${year}`;
+
+      const todayStr = getTodayStr();
+      const festivos = (configState && Array.isArray(configState.festivos)) ? configState.festivos : [];
+
+      const firstDayIdx = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDayIdx; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isPast = (dStr < todayStr);
+        const isToday = (dStr === todayStr);
+        const isSelected = (dStr === calSelectedDate);
+        
+        const festivoInfo = festivos.find(f => (typeof f === 'string' ? f : f.fecha) === dStr);
+        const isHoliday = !!festivoInfo;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        if (isPast) cell.classList.add('past');
+        if (isToday) cell.classList.add('today');
+        if (isSelected) cell.classList.add('selected');
+        if (isHoliday) {
+          cell.classList.add('holiday');
+          const motivo = typeof festivoInfo === 'string' ? 'Festivo' : (festivoInfo.motivo || 'Festivo');
+          cell.title = `${d}: ${motivo}`;
+        }
+
+        cell.textContent = d;
+
+        if (!isPast) {
+          cell.onclick = () => calSelectDay(dStr);
+        }
+
+        grid.appendChild(cell);
+      }
+
+      updateCalActionBox();
+    }
+
+    function calSelectDay(dateStr) {
+      if (calSelectedDate === dateStr) {
+        calSelectedDate = null;
+      } else {
+        calSelectedDate = dateStr;
+      }
+      renderCalendar();
+    }
+
+    function calPrevMonth() {
+      calDate.setMonth(calDate.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function calNextMonth() {
+      calDate.setMonth(calDate.getMonth() + 1);
+      renderCalendar();
+    }
+
+    function updateCalActionBox() {
+      const box = document.getElementById('calActionBox');
+      const label = document.getElementById('calSelectedDateLabel');
+      const statusEl = document.getElementById('calSelectedStatus');
+      const motivoInput = document.getElementById('inputHolidayMotivo');
+      const btn = document.getElementById('btnToggleFestivo');
+      if (!box) return;
+
+      if (!calSelectedDate) {
+        box.style.display = 'none';
+        return;
+      }
+
+      box.style.display = 'flex';
+      const parts = calSelectedDate.split('-');
+      const dFormatted = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : calSelectedDate;
+      if (label) label.textContent = `📅 ${dFormatted}`;
+
+      const festivos = (configState && Array.isArray(configState.festivos)) ? configState.festivos : [];
+      const existente = festivos.find(f => (typeof f === 'string' ? f : f.fecha) === calSelectedDate);
+
+      if (existente) {
+        if (statusEl) {
+          statusEl.textContent = '🏖️ FESTIVO ACTIVO';
+          statusEl.style.color = '#ffb703';
+        }
+        if (motivoInput) motivoInput.value = typeof existente === 'string' ? 'Festivo' : (existente.motivo || 'Festivo');
+        if (btn) {
+          btn.innerHTML = '<span>✕ Quitar</span>';
+          btn.style.color = '#ff5c5c';
+          btn.style.borderColor = '#ff5c5c';
+        }
+      } else {
+        if (statusEl) {
+          statusEl.textContent = 'DISPONIBLE';
+          statusEl.style.color = '#00ff88';
+        }
+        if (motivoInput && (!motivoInput.value || motivoInput.value === 'Festivo')) motivoInput.value = 'Festivo';
+        if (btn) {
+          btn.innerHTML = '<span>➕ Marcar</span>';
+          btn.style.color = '#00ff88';
+          btn.style.borderColor = '#3d4553';
+        }
+      }
+    }
+
+    async function accionToggleFestivo() {
+      if (!calSelectedDate) return;
+      if (!configState.festivos) configState.festivos = [];
+
+      const idx = configState.festivos.findIndex(f => (typeof f === 'string' ? f : f.fecha) === calSelectedDate);
+      if (idx >= 0) {
+        configState.festivos.splice(idx, 1);
+        log(`🗑️ EXCEPCIÓN ELIMINADA: ${calSelectedDate}`);
+      } else {
+        const motivoInput = document.getElementById('inputHolidayMotivo');
+        const motivo = motivoInput ? motivoInput.value.trim() : '';
+        configState.festivos.push({
+          fecha: calSelectedDate,
+          motivo: motivo || 'Día festivo / Excepción'
+        });
+        log(`🏖️ EXCEPCIÓN AÑADIDA: ${calSelectedDate}`);
+      }
+
+      await guardarConfigFestivos();
+      renderCalendar();
+      renderHolidaysList();
+    }
+
+    function renderHolidaysList() {
+      const container = document.getElementById('holidaysList');
+      const countEl = document.getElementById('holidaysCount');
+      if (!container) return;
+
+      const hadPurged = purgePastFestivos();
+      if (hadPurged) {
+        guardarConfigFestivos(true);
+      }
+
+      const festivos = (configState && Array.isArray(configState.festivos)) ? configState.festivos : [];
+      if (countEl) countEl.textContent = `${festivos.length} ${festivos.length === 1 ? 'excepción' : 'excepciones'}`;
+
+      if (festivos.length === 0) {
+        container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:8px;">SIN FESTIVOS NI EXCEPCIONES</div>';
+        return;
+      }
+
+      const sorted = [...festivos].sort((a, b) => {
+        const da = typeof a === 'string' ? a : (a.fecha || '');
+        const db = typeof b === 'string' ? b : (b.fecha || '');
+        return da.localeCompare(db);
+      });
+
+      container.innerHTML = '';
+      sorted.forEach(item => {
+        const fecha = typeof item === 'string' ? item : (item.fecha || '');
+        const motivo = typeof item === 'string' ? 'Excepción' : (item.motivo || 'Festivo');
+        
+        let fechaDisplay = fecha;
+        const parts = fecha.split('-');
+        if (parts.length === 3) {
+          fechaDisplay = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        const div = document.createElement('div');
+        div.className = 'holiday-item';
+        div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#1c2026; border:1px solid #2b313c; border-radius:6px; padding:5px 8px; gap:6px; cursor:pointer;';
+        div.onclick = (e) => {
+          if (e.target.tagName !== 'BUTTON') {
+            calSelectedDate = fecha;
+            const p = fecha.split('-');
+            if (p.length === 3) {
+              calDate = new Date(parseInt(p[0]), parseInt(p[1]) - 1, 1);
+            }
+            renderCalendar();
+          }
+        };
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; overflow:hidden; min-width:0;">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:#ffb703; font-weight:700; white-space:nowrap; flex-shrink:0;">📅 ${fechaDisplay}</span>
+            <span style="font-family:var(--font-engraved); font-size:0.72rem; color:#e0e4eb; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${motivo}">${motivo}</span>
+          </div>
+          <button onclick="eliminarFestivo('${fecha}')" title="Eliminar excepción" style="background:transparent; border:none; color:#ff5c5c; cursor:pointer; font-size:0.85rem; padding:2px 4px; font-weight:bold; flex-shrink:0;">✕</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function eliminarFestivo(fecha) {
+      if (!configState.festivos) return;
+      configState.festivos = configState.festivos.filter(f => (typeof f === 'string' ? f : f.fecha) !== fecha);
+      if (calSelectedDate === fecha) calSelectedDate = null;
+      await guardarConfigFestivos();
+      log(`🗑️ EXCEPCIÓN ELIMINADA: ${fecha}`);
+      renderCalendar();
+      renderHolidaysList();
+    }
+
+    async function guardarConfigFestivos(silent = false) {
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            auto_enabled: configState.auto_enabled,
+            dias_config: configState.dias_config,
+            festivos: configState.festivos || [],
+            pipboy_theme: currentPipTheme,
+            sfx_enabled: sfxEnabled,
+            vats_hunt: vatsHuntEnabled
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          configState = data.config;
+          renderCalendar();
+          renderHolidaysList();
+          updateScheduleBanner(data.config);
+          if (silent) {
+            log('🧹 EXCEPCIONES PASADAS DEPURADAS.');
+          }
+        }
+      } catch (e) {
+        if (!silent) log('ERROR: NO SE PUDO GUARDAR EXCEPCIÓN.');
+      }
+    }
+
+    /* MODAL SALIDA PUNTUAL */
+    function pedirSalidaYFichar() {
+      const todayWeekday = String((new Date().getDay() + 6) % 7);
+      const todayCfg = configState.dias_config ? configState.dias_config[todayWeekday] : null;
+      let horaSugerida = "16:30";
+      if (todayCfg && todayCfg.salida_1) {
+        horaSugerida = todayCfg.partido && todayCfg.salida_2 ? todayCfg.salida_2 : todayCfg.salida_1;
+      }
+      document.getElementById('modalInputSalida').value = horaSugerida;
+      document.getElementById('modalSalida').style.display = 'flex';
+    }
+
+    function cerrarModalSalida() {
+      document.getElementById('modalSalida').style.display = 'none';
+    }
+
+    async function confirmarEntradaConSalida() {
+      const horaSalida = document.getElementById('modalInputSalida').value;
+      cerrarModalSalida();
+      await picar('entrada', horaSalida);
+      await loadConfig();
+    }
+
+    async function confirmarEntradaSola() {
+      cerrarModalSalida();
+      await picar('entrada');
+    }
+
+    async function cancelarSalidaHoy() {
+      try {
+        await fetch('/api/programar-salida', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hora: null })
+        });
+        log('SALIDA PUNTUAL CANCELADA.');
+        await loadConfig();
+      } catch (e) {
+        log('ERROR AL CANCELAR SALIDA.');
+      }
+    }
+
+    async function checkStatus() {
+      log('CONSULTANDO PORTAL...');
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.usuario && data.usuario.conectado) {
+          renderUserUI(data.usuario);
+          if (data.ultimo_fichaje) {
+            updateStatusUI(data.ultimo_fichaje);
+            log(`ESTADO: ${data.ultimo_fichaje.tipo.toUpperCase()} @ ${data.ultimo_fichaje.hora || '--:--'}`);
+          }
+          if (data.fichajes_hoy) renderHistory(data.fichajes_hoy);
+        } else {
+          renderUserUI({ conectado: false });
+        }
+      } catch (e) {
+        log('ERROR: FALLO AL CONSULTAR ESTADO.');
+        renderUserUI({ conectado: false });
+      }
+      loadConfig();
+    }
+
+    async function picar(accion, horaSalida = null) {
+      const btns = document.querySelectorAll('.btn');
+      btns.forEach(b => b.disabled = true);
+      log(`ENVIANDO ${accion.toUpperCase()} [${currentType}]...`);
+
+      try {
+        const res = await fetch('/api/fichar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accion, tipo: currentType, hora_salida: horaSalida })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          log(`✅ ÉXITO: ${accion.toUpperCase()} REGISTRADO.`);
+          if (horaSalida) {
+            log(`⏰ SALIDA AUTOMÁTICA PROGRAMADA @ ${horaSalida}.`);
+          }
+          if (data.usuario) renderUserUI(data.usuario);
+          if (data.nuevo_fichaje) updateStatusUI(data.nuevo_fichaje);
+          if (data.fichajes_hoy) renderHistory(data.fichajes_hoy);
+        } else if (data.status === 'cooldown') {
+          log(`⏳ COOLDOWN: ${data.message}`);
+        } else {
+          log(`❌ ${data.message || 'Error en registro'}`);
+        }
+      } catch (err) {
+        log(`❌ ERROR: ${err.message}`);
+      } finally {
+        btns.forEach(b => b.disabled = false);
+      }
+      loadConfig();
+    }
+
+    let isCheckingUpdate = false;
+    async function checkAppUpdate(manual = false) {
+      if (isCheckingUpdate) return;
+      isCheckingUpdate = true;
+      if (manual) log('🔍 COMPROBANDO ACTUALIZACIONES EN GITHUB...');
+      try {
+        const resVer = await fetch('/api/app/version', { cache: 'no-store' });
+        const verData = await resVer.json();
+        if (verData && verData.version) {
+          const badge = document.getElementById('appVersionBadge');
+          if (badge) badge.textContent = `v${verData.version}`;
+        }
+
+        const url = `/api/app/update-check${manual ? '?force=1' : ''}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+        const banner = document.getElementById('updateBanner');
+        if (data && data.update_available) {
+          const titleEl = document.getElementById('updateVerTitle');
+          const tagEl = document.getElementById('updateTagBadge');
+          const notesEl = document.getElementById('updateVerNotes');
+          if (banner) {
+            if (titleEl) titleEl.textContent = data.release_name || 'Actualización Disponible';
+            if (tagEl) tagEl.textContent = data.latest_version;
+            if (notesEl) {
+              const firstLine = (data.release_notes || '').trim().split('\n')[0];
+              notesEl.textContent = firstLine || 'Nueva versión lista para descargar.';
+            }
+            banner.style.display = 'flex';
+          }
+          log(`🚀 ACTUALIZACIÓN DISPONIBLE: ${data.latest_version}`);
+        } else {
+          if (banner && banner.style.display !== 'none' && !data.update_available) {
+            banner.style.display = 'none';
+          }
+          if (manual) {
+            log(`✅ VERSIÓN AL DÍA (${verData.version || 'actual'}).`);
+          }
+        }
+      } catch (e) {
+        if (manual) log('⚠️ ERROR AL COMPROBAR ACTUALIZACIONES.');
+      } finally {
+        isCheckingUpdate = false;
+      }
+    }
+
+    async function installUpdate() {
+      const btn = document.getElementById('btnApplyUpdate');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'DESCARGANDO...';
+      }
+      log('DESCARGANDO ACTUALIZACIÓN...');
+
+      try {
+        const res = await fetch('/api/app/update-install', { method: 'POST' });
+        const data = await res.json();
+        if (data.status === 'success') {
+          if (btn) btn.textContent = 'REINICIANDO...';
+          log('✅ ' + data.message);
+          let attempts = 0;
+          let isChecking = false;
+          const maxAttempts = 45;
+          const interval = setInterval(async () => {
+            attempts++;
+            if (attempts <= 3) {
+              log(`REINICIANDO TERMINAL (${4 - attempts}S)...`);
+              return;
+            }
+            log(`ESPERANDO REINICIO... (${attempts}/${maxAttempts})`);
+            if (isChecking) return;
+            isChecking = true;
+            try {
+              const check = await fetch('/api/app/version', { cache: 'no-store' });
+              if (check.ok) {
+                const verInfo = await check.json();
+                if (verInfo && verInfo.version) {
+                  clearInterval(interval);
+                  log(`¡CONECTADO! VERSIÓN ${verInfo.version} ACTIVA.`);
+                  setTimeout(() => window.location.reload(), 300);
+                  return;
+                }
+              }
+            } catch (e) {
+              // Servidor en proceso de reinicio
+            } finally {
+              isChecking = false;
+            }
+            if (attempts >= maxAttempts) {
+              clearInterval(interval);
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'RECARGAR';
+                btn.onclick = () => window.location.reload();
+              }
+              log('TIEMPO DE ESPERA AGOTADO. RECARGA MANUAL.');
+            }
+          }, 1000);
+        } else {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'REINTENTAR';
+          }
+          log('⚠️ ' + (data.message || 'Error al actualizar'));
+        }
+      } catch (e) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'REINTENTAR';
+        }
+        log('ERROR EN INSTALACIÓN.');
+      }
+    }
+
+    window.onload = () => {
+      checkStatus();
+      loadConfig();
+      checkAppUpdate(false);
+
+      // Comprobación periódica de actualizaciones cada 30 segundos y al enfocar la pestaña
+      setInterval(() => checkAppUpdate(false), 30 * 1000);
+      window.addEventListener('focus', () => checkAppUpdate(false));
+
+      // Refresco periódico de estado dinámico cada 30 segundos (sin reiniciar edición)
+      setInterval(() => loadConfig(true), 30 * 1000);
+    };
+  </script>
+</body>
+
+</html>

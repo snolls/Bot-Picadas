@@ -1,0 +1,96 @@
+# =============================================================
+# Bot Picadas - .gitignore
+# =============================================================
+
+# -------------------------------------------------------------
+# 1. Credenciales, sesiones y datos privados
+# -------------------------------------------------------------
+*cookies*.json
+session_cookies.json
+Release/*cookies*.json
+horarios_config.json
+Release/horarios_config.json
+*config*.json
+.env
+.env.*
+*.token
+*.secret
+*.credential*
+*.pem
+*.key
+*.pfx
+*.p12
+scratch/
+
+# -------------------------------------------------------------
+# 2. Logs de red y auditoría con datos de sesión
+# -------------------------------------------------------------
+*.har
+*.pcap
+
+# -------------------------------------------------------------
+# 3. Compilación PyInstaller y empaquetado
+# -------------------------------------------------------------
+build/
+dist/
+*.spec
+
+# -------------------------------------------------------------
+# 4. Python bytecode y caché
+# -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# -------------------------------------------------------------
+# 5. Temporales de auto-actualización y duplicados
+# -------------------------------------------------------------
+_update_staging/
+**/_update_staging/
+*.bak
+*.old
+*.staged
+apply_update.bat
+apply_update.log
+Release/*.bak
+Release/*.old
+Release/apply_update.log
+Release/_update_staging/
+Release/frontend/
+
+# -------------------------------------------------------------
+# 6. Logs y scripts temporales de testing
+# -------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+test_*.py
+test_*.bat
+
+# -------------------------------------------------------------
+# 7. Entornos virtuales
+# -------------------------------------------------------------
+venv/
+.venv/
+env/
+ENV/
+
+# -------------------------------------------------------------
+# 8. IDEs y configuración local
+# -------------------------------------------------------------
+.agent/
+.agents/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------------------------------------------
+# 9. Archivos temporales del sistema operativo
+# -------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

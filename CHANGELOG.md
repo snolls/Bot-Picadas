@@ -1,0 +1,149 @@
+# 📜 Historial de Versiones y Parches (Changelog) — Bot Picadas
+
+Todas las modificaciones, parches y mejoras notables de este proyecto quedan documentadas en este archivo. El versionado sigue el estándar [SemVer](https://semver.org/lang/es/).
+
+---
+
+## [v1.3.0] — 2026-12-01
+
+### 🔒 Seguridad (Security Hardening)
+- **Externalización de URL del Portal**: Eliminada toda URL o referencia corporativa del código; ahora se configura localmente vía UI (`portal_url` en `horarios_config.json`) o variable de entorno `PORTAL_URL`.
+- **Aislamiento de Red y CSRF**: Servidor HTTP restringido estrictamente a `127.0.0.1` (antes `0.0.0.0`) y protección CORS/CSRF limitada a orígenes locales.
+- **Verificación TLS Estricta**: Eliminado cualquier fallback `verify=False` en peticiones HTTPS.
+- **Captura Anonimizada y Pre-Commit Hook**: Imagen de documentación regenerada con datos ficticios y añadido `scripts/security_check.py` para bloquear fugas en futuros commits.
+
+### 🐛 Correcciones y Ajustes (Fixes)
+- **Prevención de Doble Fichaje Automático**: Deduplicación por minuto/acción entre salida puntual programada y horario recurrente + validación de último estado (`skip_if_same_last`).
+- **Eliminación de Error `git.exe (0xc0000142)`**: Eliminada la invocación a `git credential fill` en el comprobador de actualizaciones.
+
+---
+
+## [v1.2.9] — 2026-11-30
+
+### 🐛 Correcciones y Ajustes (Fixes)
+- **Vault Boy Runway**: Se corrigió y ancló la pista de patrulla de Vault Boy para que recorra de forma fluida el pie interior del chasis terminal Pip-Boy, evitando desbordamientos o solapamientos con los botones inferiores.
+- **Sincronización de Animación**: Ajuste de coordenadas del rayo láser VATS y detección de colisión con mutarachas en pantalla completa.
+
+---
+
+## [v1.2.8] — 2026-11-30
+
+### 🚀 Nuevas Funcionalidades (Features)
+- **Easter Egg Vault Boy & Mutarachas**: Integración de personaje animado Vault Boy patrullando la consola y eliminando mutarachas radioactivas de manera ambiental y no intrusiva.
+- **Botón VATS en Cabecera**: Nuevo botón `[ 🪳 VATS ]` para alternar la visibilidad de la caza o invocar mutarachas bajo demanda.
+
+---
+
+## [v1.2.7] — 2026-11-30
+
+### 🐛 Correcciones y Ajustes (Fixes)
+- **Persistencia de Silencio SFX**: El estado del botón de sonido (`[ 🔊 SFX ]` / `[ 🔇 SFX ]`) ahora se almacena permanentemente en `localStorage`. Al cerrar y volver a abrir la aplicación o refrescar la página, el estado de silencio o activación elegido por el usuario se respeta fielmente.
+
+---
+
+## [v1.2.6] — 2026-11-30
+
+### 🎨 Diseño y Animaciones (UI/UX)
+- **Micro-animaciones Pip-Boy**: Incorporación de retroalimentación táctil Pip-Boy (hover, active, transiciones de resplandor fósforo y micro-desplazamiento) a los botones de **Cerrar Sesión**, **Cancelar Salida** y a los selectores de modalidad de presencia (`Teletrabajo` / `Oficina`).
+
+---
+
+## [v1.2.5] — 2026-11-30
+
+### 🔊 Audio y Efectos de Sonido (Audio)
+- **Sonidos Auténticos de Fallout**: Inclusión de archivos de sonido locales `.ogg` extraídos del Pip-Boy original de Fallout:
+  - Clic de navegación (`pipboy_click.ogg`)
+  - Cambio de pestañas y botones (`pipboy_tab.ogg`)
+  - Confirmación de acciones (`pipboy_action.ogg`)
+  - Cancelación e interrupción (`pipboy_cancel.ogg`)
+  - Hover reactivo (`pipboy_hover.ogg`)
+
+---
+
+## [v1.2.4] — 2026-11-30
+
+### 🚀 Nuevas Funcionalidades (Features)
+- **Selector de Paleta de Color Pip-Boy**: Selector circular de 4 temas cromáticos clásicos en la cabecera:
+  - 🟢 **Verde Fósforo Clásico** (Pip-Boy 3000 Standard)
+  - 🟡 **Ámbar Radiactivo** (Fallout New Vegas)
+  - 🔵 **Cian Terminal** (Fallout 4 / 76)
+  - ⚪ **Blanco Instituto** (Institute CRT)
+- **Persistencia de Tema**: La elección del color de la terminal se guarda de forma permanente en `localStorage`.
+
+---
+
+## [v1.2.3] — 2026-11-30
+
+### 🔊 Audio y Efectos de Sonido (Audio)
+- **Web Audio SFX Engine**: Motor de síntesis de audio retro y beeps terminales sintetizados mediante Web Audio API para interacción en tiempo real.
+- **Botón Mute en Cabecera**: Control rápido de audio `[ 🔊 SFX ]` integrado en la barra de control.
+
+---
+
+## [v1.2.2] — 2026-11-30
+
+### 🎨 Rediseño Temático Mayor (Major UI Theme)
+- **RobCo Industries Termlink / Pip-Boy 3000**: Transformación integral de la interfaz a la estética del Pip-Boy de Fallout:
+  - Pantalla curva de tubo catódico (CRT) con bordes biselados.
+  - Efecto de líneas de escaneo de fósforo (scanlines) y parpadeo retro sutil.
+  - Chasis militar blindado con tornillería y remaches grabados.
+  - Tipografía monoespaciada táctica *Share Tech Mono*.
+  - Indicadores de estado *CND*, *HP*, *RADS* y *AP*.
+
+---
+
+## [v1.2.1] — 2026-11-30
+
+### 🎨 Diseño y Accesibilidad (UI/UX)
+- **Barras de Scroll Industriales**: Barras de desplazamiento estilizadas en verde fósforo oscuro con pista oculta para mantener la inmersión retro.
+
+---
+
+## [v1.2.0] — 2026-11-30
+
+### 🐛 Correcciones y Ajustes (Fixes)
+- **Protección contra Resets en Formulario**: Detección de edición activa del usuario en el planificador semanal para evitar que el sondeo en segundo plano sobreescriba los cambios antes de guardar.
+- **Persistencia de Configuración**: Guardado inmediato en `horarios_config.json`.
+
+---
+
+## [v1.1.9] — 2026-11-30
+
+### 🚀 Nuevas Funcionalidades (Features)
+- **Selector de Calendario Visual**: Selector visual de fechas para festivos y días libres con marcado directo en cuadrícula.
+- **Auto-purga de Fechas Pasadas**: Limpieza automática de festivos y excepciones pasadas en cada sincronización.
+
+---
+
+## [v1.1.5 - v1.1.8] — 2026-11-30
+
+### 🚀 Mejoras y Estabilidad (Features & Fixes)
+- **Módulo de Excepciones y Festivos**: Soporte para programar días de vacaciones, puentes o bajas que pausan automáticamente los fichajes automáticos.
+- **Sondeo Inteligente de Actualizaciones**: Verificación periódica silenciosa contra GitHub Releases.
+- **Insignia de Versión Clicable**: Búsqueda forzada de actualizaciones manuales al hacer clic en el badge de versión.
+
+---
+
+## [v1.1.1 - v1.1.4] — 2026-11-30
+
+### 🔄 Auto-Actualizador (Auto-Updater Engine)
+- **Reemplazo en Caliente con Runner Desacoplado**: Script `.bat` temporal que gestiona el cierre del proceso actual, espera la liberación de bloqueos en Windows y relanza `BotPicadas.exe`.
+- **Modo `--no-browser`**: El nuevo ejecutable arranca sin abrir una ventana adicional de Edge, recargando directamente la pestaña abierta.
+
+---
+
+## [v1.1.0] — 2026-11-30
+
+### 🎨 Rediseño Industrial (UI)
+- Interfaz moderna en doble columna inspirada en diseño industrial Teenage Engineering / Braun.
+- Desactivación de caché HTTP en assets estáticos para garantizar recargas instantáneas.
+
+---
+
+## [v1.0.0] — 2026-11-26
+
+### 🚀 Lanzamiento Oficial Inicial (Initial Release)
+- **Arquitectura REST Ultrarrápida**: Peticiones directas HTTPS al portal configurado.
+- **Autenticación SSO Microsoft Edge**: Inicio de sesión único reutilizando cookies locales del navegador.
+- **Planificador Semanal Automático**: Hilo demonio (`scheduler_worker`) que realiza los fichajes en segundo plano.
+- **Ejecutable Autónomo Portable**: Empaquetado completo en un único archivo ejecutable `BotPicadas.exe` para Windows.
