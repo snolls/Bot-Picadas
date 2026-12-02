@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.5] — 2026-12-02
+
+### 🎨 Nueva Temática: Diablo IV (Sanctuary)
+- **Skin `🔥 DIABLO IV`**: Estética gótica de Santuario con tipografía *Cinzel*, bordes de hierro/oro envejecido, 5 paletas de clase (Sangre de Lilith, Catedral de la Luz, Hechicera de Escarcha, Nigromante Hueso y Veneno), y barra HUD con orbes animados de **LIFE** y **FURY** + selector interactivo de **Nivel de Mundo** (`WT I` – `WT IV: TORMENT`).
+- **Audio Gótico Sintetizado**: Gong de catedral, golpes de piedra/acero y campana de botín legendario.
+- **Animación `[ ⚔️ SLAY ]`**: Bárbaro con yelmo astado y mandoble persiguiendo Goblins del Tesoro que sueltan un **Haz de Botín Legendario naranja (`★ LEGENDARY DROP!`)**.
+
+---
+
 ## [v1.3.4] — 2026-12-02
 
 ### 🐛 Correcciones (Fixes)

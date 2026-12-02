@@ -177,7 +177,7 @@ def load_config() -> Dict[str, Any]:
                         default_cfg["festivos"] = saved["festivos"]
                     if "pipboy_theme" in saved and isinstance(saved["pipboy_theme"], str):
                         default_cfg["pipboy_theme"] = saved["pipboy_theme"]
-                    if "ui_skin" in saved and saved["ui_skin"] in ("pipboy", "codec"):
+                    if "ui_skin" in saved and saved["ui_skin"] in ("pipboy", "codec", "diablo"):
                         default_cfg["ui_skin"] = saved["ui_skin"]
                     if "sfx_enabled" in saved:
                         default_cfg["sfx_enabled"] = bool(saved["sfx_enabled"])
@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.3.4"
+APP_VERSION = "1.3.5"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1252,7 +1252,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
                 cfg["festivos"] = new_cfg["festivos"]
             if "pipboy_theme" in new_cfg and isinstance(new_cfg["pipboy_theme"], str):
                 cfg["pipboy_theme"] = new_cfg["pipboy_theme"]
-            if "ui_skin" in new_cfg and new_cfg["ui_skin"] in ("pipboy", "codec"):
+            if "ui_skin" in new_cfg and new_cfg["ui_skin"] in ("pipboy", "codec", "diablo"):
                 cfg["ui_skin"] = new_cfg["ui_skin"]
             if "sfx_enabled" in new_cfg:
                 cfg["sfx_enabled"] = bool(new_cfg["sfx_enabled"])

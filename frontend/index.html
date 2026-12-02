@@ -8,7 +8,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Share+Tech+Mono&display=swap');
 
     /* =========================================================================
        FALLOUT PIP-BOY 3000 / ROBCO INDUSTRIES TERMLINK DESIGN SYSTEM
@@ -1964,6 +1964,224 @@
       border-top: 2px solid var(--pip-dim);
       letter-spacing: 0.08em;
     }
+
+    /* =========================================================================
+       DIABLO IV SANCTUARY / HELLFIRE GOTHIC SKIN
+       ========================================================================= */
+    .diablo-hud-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      margin: -4px 0 14px 0;
+      background:
+        radial-gradient(ellipse at center, rgba(110, 18, 12, 0.35) 0%, rgba(14, 5, 5, 0.96) 72%);
+      border: 1px solid #5c261e;
+      border-top: 2px solid #c9964c;
+      border-bottom: 2px solid #7d2219;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85), 0 4px 16px rgba(0, 0, 0, 0.7);
+      position: relative;
+      z-index: 2;
+    }
+    body[data-skin="diablo"] .diablo-hud-bar {
+      display: flex;
+    }
+    .diablo-orb {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      border: 2px solid #b58845;
+      box-shadow:
+        0 0 0 2px #26100d,
+        0 0 16px rgba(200, 30, 20, 0.55),
+        inset 0 6px 12px rgba(255, 255, 255, 0.18),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diablo-orb-life {
+      background: radial-gradient(circle at 35% 30%, #ff5a47 0%, #b8110b 48%, #470303 100%);
+      animation: orbPulse 2.8s infinite ease-in-out;
+    }
+    .diablo-orb-fury {
+      background: radial-gradient(circle at 35% 30%, #ffd066 0%, #c9580e 52%, #4a1602 100%);
+      box-shadow:
+        0 0 0 2px #26100d,
+        0 0 16px rgba(235, 130, 25, 0.5),
+        inset 0 6px 12px rgba(255, 255, 255, 0.2),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.85);
+      animation: orbPulse 2.8s infinite ease-in-out 1.4s;
+    }
+    @keyframes orbPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+    .diablo-orb span {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #fff3e0;
+      text-shadow: 0 1px 4px #000;
+      letter-spacing: 0.06em;
+    }
+    .diablo-center-crest {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .diablo-region-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .diablo-region-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #e6c280;
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 10px rgba(220, 60, 30, 0.55);
+    }
+    .diablo-tier-btn {
+      background: linear-gradient(180deg, #2e110d 0%, #170705 100%);
+      border: 1px solid #b58845;
+      color: #f0cfa0;
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.14s ease;
+    }
+    .diablo-tier-btn:hover {
+      border-color: #ff6b4a;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(230, 60, 35, 0.6);
+    }
+    .diablo-lore-line {
+      font-family: 'Cinzel', serif;
+      font-size: 0.64rem;
+      color: #c9a77c;
+      letter-spacing: 0.06em;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    body[data-skin="diablo"] {
+      background-color: #060202;
+      background-image:
+        radial-gradient(ellipse at 50% 100%, rgba(165, 28, 14, 0.32) 0%, rgba(18, 4, 4, 0.92) 55%, #050202 100%);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    body[data-skin="diablo"] .container {
+      border-radius: 6px;
+      border: 2px solid #6b2b20;
+      background-color: #0d0505;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(130, 24, 16, 0.22) 0%, rgba(11, 4, 4, 0.98) 60%);
+      box-shadow:
+        0 0 0 1px #b58845,
+        0 0 0 4px #170807,
+        0 25px 65px rgba(0, 0, 0, 0.98),
+        inset 0 0 50px rgba(140, 20, 12, 0.16);
+    }
+    /* Remove CRT scanlines in Diablo IV for clean gothic stone/parchment feel */
+    body[data-skin="diablo"] .container::before {
+      background: radial-gradient(circle at 50% 100%, rgba(255, 80, 30, 0.08) 0%, transparent 65%);
+      opacity: 0.85;
+      border-radius: 4px;
+    }
+    body[data-skin="diablo"] .container::after {
+      background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.68) 100%);
+      border-radius: 4px;
+    }
+    body[data-skin="diablo"] .header {
+      border-bottom: 1px solid #6b2b20;
+      padding-bottom: 12px;
+    }
+    body[data-skin="diablo"] .header-title-box h1 {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.1em;
+      color: #f0cfa0;
+      text-shadow: 0 0 12px rgba(230, 50, 30, 0.7);
+    }
+    body[data-skin="diablo"] .header-title-box p {
+      font-family: 'Cinzel', serif;
+      color: #b58845;
+    }
+    body[data-skin="diablo"] .header-logo {
+      border-radius: 50%;
+      border: 2px solid #b58845;
+      box-shadow: 0 0 12px rgba(220, 45, 25, 0.65);
+    }
+    body[data-skin="diablo"] .status-card,
+    body[data-skin="diablo"] .user-banner,
+    body[data-skin="diablo"] .schedule-banner,
+    body[data-skin="diablo"] .weekly-section,
+    body[data-skin="diablo"] .history-section,
+    body[data-skin="diablo"] .holidays-section,
+    body[data-skin="diablo"] .log-box,
+    body[data-skin="diablo"] .login-card {
+      border-radius: 3px !important;
+      background: linear-gradient(180deg, rgba(24, 10, 9, 0.94) 0%, rgba(12, 5, 5, 0.97) 100%);
+      border-color: #57231c;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.7);
+    }
+    body[data-skin="diablo"] .status-card {
+      border-top: 2px solid #b58845;
+      border-bottom: 2px solid #8a241b;
+    }
+    body[data-skin="diablo"] .status-label,
+    body[data-skin="diablo"] .config-label,
+    body[data-skin="diablo"] .section-title {
+      font-family: 'Cinzel', serif;
+      color: #d4a662;
+      letter-spacing: 0.1em;
+    }
+    body[data-skin="diablo"] .btn-action,
+    body[data-skin="diablo"] .type-btn,
+    body[data-skin="diablo"] .btn-save,
+    body[data-skin="diablo"] .btn-copy-weekdays,
+    body[data-skin="diablo"] .btn-auth,
+    body[data-skin="diablo"] .btn-cancel-sched,
+    body[data-skin="diablo"] .day-tab {
+      border-radius: 2px !important;
+      border-color: #6b2b20;
+    }
+    body[data-skin="diablo"] .pip-footer {
+      border-top: 1px solid #6b2b20;
+      font-family: 'Cinzel', serif;
+      color: #c9a77c;
+    }
+    /* Legendary Orange Loot Beam in Diablo IV */
+    .diablo-loot-beam {
+      position: absolute;
+      bottom: 6px;
+      width: 6px;
+      height: 52px;
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 145, 30, 0.95) 55%, #fff0c2 100%);
+      box-shadow: 0 0 12px #ff8c1a, 0 0 22px rgba(255, 110, 15, 0.8);
+      pointer-events: none !important;
+      animation: lootBeamFade 1.5s forwards ease-out;
+    }
+    @keyframes lootBeamFade {
+      0% { opacity: 0; transform: scaleY(0.2); }
+      18% { opacity: 1; transform: scaleY(1.1); }
+      75% { opacity: 1; transform: scaleY(1); }
+      100% { opacity: 0; transform: scaleY(1.2); }
+    }
   </style>
 </head>
 
@@ -1981,6 +2199,7 @@
         <select id="skinSelector" class="skin-selector" onchange="applyUiSkin(this.value)" title="Seleccionar Skin / Temática">
           <option value="pipboy">☢ PIP-BOY</option>
           <option value="codec">📡 MGS CODEC</option>
+          <option value="diablo">🔥 DIABLO IV</option>
         </select>
         <!-- Color Picker -->
         <div class="pip-theme-picker" style="display:flex; align-items:center; gap:5px; background:rgba(0,0,0,0.6); padding:3px 6px; border-radius:3px; border:1px solid var(--pip-dim);">
@@ -1992,7 +2211,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.4</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.5</span>
       </div>
     </div>
 
@@ -2047,6 +2266,23 @@
           <line x1="28" y1="32" x2="36" y2="32" stroke-width="1.6"/>
         </svg>
         <div class="codec-portrait-label">SOLID SNAKE</div>
+      </div>
+    </div>
+
+    <!-- Diablo IV Sanctuary HUD Bar (Life/Fury Orbs + World Tier Switcher, visible only in Diablo skin) -->
+    <div id="diabloHudBar" class="diablo-hud-bar">
+      <div class="diablo-orb diablo-orb-life" title="Vida — Santuario">
+        <span>LIFE</span>
+      </div>
+      <div class="diablo-center-crest">
+        <div class="diablo-region-row">
+          <span class="diablo-region-title">✦ SANCTUARY // KYOVASHAD</span>
+          <button id="diabloTierBtn" class="diablo-tier-btn" onclick="cycleWorldTier()" title="Cambiar Nivel de Mundo">WT IV: TORMENT</button>
+        </div>
+        <div id="diabloLoreLine" class="diablo-lore-line">"By three they come... Mantén tus fichajes bajo control."</div>
+      </div>
+      <div class="diablo-orb diablo-orb-fury" title="Furia — Recurso">
+        <span>FURY</span>
       </div>
     </div>
 
@@ -2327,7 +2563,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.3.4</div>
+      <div id="footerOsLabel">ROBCO OS v1.3.5</div>
     </div>
   </div>
 
@@ -2427,12 +2663,72 @@
       }
     };
 
+    const DIABLO_THEMES = {
+      green: {
+        '--pip-green': '#e63b2e',
+        '--pip-dim': '#8f251b',
+        '--pip-dark': '#1a0605',
+        '--pip-glow': '0 0 8px rgba(230, 59, 46, 0.7), 0 0 16px rgba(143, 37, 27, 0.45)',
+        '--chassis-bezel': '#5c2219'
+      },
+      amber: {
+        '--pip-green': '#e8b44c',
+        '--pip-dim': '#8a621c',
+        '--pip-dark': '#1a1105',
+        '--pip-glow': '0 0 8px rgba(232, 180, 76, 0.65), 0 0 16px rgba(138, 98, 28, 0.4)',
+        '--chassis-bezel': '#543b16'
+      },
+      blue: {
+        '--pip-green': '#56c8ff',
+        '--pip-dim': '#1d6b94',
+        '--pip-dark': '#06141d',
+        '--pip-glow': '0 0 8px rgba(86, 200, 255, 0.65), 0 0 16px rgba(29, 107, 148, 0.45)',
+        '--chassis-bezel': '#1c4054'
+      },
+      white: {
+        '--pip-green': '#dfd6c7',
+        '--pip-dim': '#756b5c',
+        '--pip-dark': '#14110e',
+        '--pip-glow': '0 0 8px rgba(223, 214, 199, 0.6), 0 0 14px rgba(117, 107, 92, 0.4)',
+        '--chassis-bezel': '#403830'
+      },
+      red: {
+        '--pip-green': '#72e647',
+        '--pip-dim': '#2f7a19',
+        '--pip-dark': '#091705',
+        '--pip-glow': '0 0 8px rgba(114, 230, 71, 0.65), 0 0 14px rgba(47, 122, 25, 0.45)',
+        '--chassis-bezel': '#264d19'
+      }
+    };
+
+    const DIABLO_WORLD_TIERS = [
+      { code: 'WT I', label: 'WT I: ADVENTURER', quote: '"Santuario aguarda. Registra tu entrada con honor."' },
+      { code: 'WT II', label: 'WT II: VETERAN', quote: '"Las sombras crecen, pero tu jornada está bajo control."' },
+      { code: 'WT III', label: 'WT III: NIGHTMARE', quote: '"El portal arde. Ningún fichaje escapará al destino."' },
+      { code: 'WT IV', label: 'WT IV: TORMENT', quote: '"By three they come... Mantén tus fichajes bajo control."' }
+    ];
+    let diabloTierIdx = 3;
+
+    function cycleWorldTier() {
+      diabloTierIdx = (diabloTierIdx + 1) % DIABLO_WORLD_TIERS.length;
+      const t = DIABLO_WORLD_TIERS[diabloTierIdx];
+      const btn = document.getElementById('diabloTierBtn');
+      const lore = document.getElementById('diabloLoreLine');
+      const s3 = document.getElementById('footerStat3');
+      if (btn) btn.textContent = t.label;
+      if (lore) lore.textContent = t.quote;
+      if (s3 && currentUiSkin === 'diablo') s3.textContent = t.code;
+      if (typeof playPipSound === 'function') playPipSound('action', 0.45);
+    }
+
     let currentUiSkin = localStorage.getItem('ui_skin') || 'pipboy';
-    if (!['pipboy', 'codec'].includes(currentUiSkin)) currentUiSkin = 'pipboy';
+    if (!['pipboy', 'codec', 'diablo'].includes(currentUiSkin)) currentUiSkin = 'pipboy';
     let currentPipTheme = localStorage.getItem('pipboy_theme') || 'green';
 
     function applyPipTheme(themeName, persist = true) {
-      const paletteMap = currentUiSkin === 'codec' ? CODEC_THEMES : PIP_THEMES;
+      const paletteMap = currentUiSkin === 'codec'
+        ? CODEC_THEMES
+        : (currentUiSkin === 'diablo' ? DIABLO_THEMES : PIP_THEMES);
       if (!paletteMap[themeName]) themeName = 'green';
       currentPipTheme = themeName;
       const theme = paletteMap[themeName];
@@ -2486,7 +2782,7 @@
     }
 
     function applyUiSkin(skinName, persist = true) {
-      if (!['pipboy', 'codec'].includes(skinName)) skinName = 'pipboy';
+      if (!['pipboy', 'codec', 'diablo'].includes(skinName)) skinName = 'pipboy';
       currentUiSkin = skinName;
       document.body.setAttribute('data-skin', skinName);
       localStorage.setItem('ui_skin', skinName);
@@ -2513,7 +2809,18 @@
         if (s2) s2.textContent = 'O2 100%';
         if (s3) s3.textContent = `FREQ ${curC.freq}`;
         if (s4) s4.textContent = 'CAMO 95%';
-        if (osEl) osEl.textContent = 'FOXHOUND OS v1.3.4';
+        if (osEl) osEl.textContent = 'FOXHOUND OS v1.3.5';
+      } else if (skinName === 'diablo') {
+        const curT = DIABLO_WORLD_TIERS[diabloTierIdx];
+        document.title = 'Diablo IV // Control Horario Santuario';
+        if (titleEl) titleEl.textContent = '🔥 DIABLO IV // CONTROL HORARIO';
+        if (subEl) subEl.textContent = 'SANCTUARY // DAUGHTER OF HATRED';
+        if (statusLabelEl) statusLabelEl.textContent = 'ALTAR DE LILITH // PORTAL';
+        if (s1) s1.textContent = 'LIFE 100%';
+        if (s2) s2.textContent = 'FURY 100/100';
+        if (s3) s3.textContent = curT.code;
+        if (s4) s4.textContent = 'PARAGON 240';
+        if (osEl) osEl.textContent = 'SANCTUARY OS v1.3.5';
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
         if (titleEl) titleEl.textContent = '☢ PIP-BOY 3000 // CONTROL HORARIO';
@@ -2523,7 +2830,7 @@
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.3.4';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.3.5';
       }
 
       applyPipTheme(currentPipTheme, false);
@@ -2626,10 +2933,55 @@
       } catch (e) {}
     }
 
+    function playDiabloSound(name, volume = 0.35) {
+      try {
+        if (!_codecAudioCtx) {
+          _codecAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const ctx = _codecAudioCtx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const now = ctx.currentTime;
+        const v = Math.min(0.32, volume * 0.5);
+
+        const tone = (f0, f1, start, dur, type = 'triangle', vol = v) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f0, start);
+          if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+
+        if (name === 'hover') {
+          tone(340, 260, now, 0.04, 'triangle', v * 0.35);
+        } else if (name === 'click' || name === 'tab') {
+          // Heavy gothic stone / steel thud
+          tone(185, 72, now, 0.11, 'triangle', v * 0.8);
+          tone(520, 440, now, 0.05, 'sine', v * 0.25);
+        } else if (name === 'cancel') {
+          tone(150, 58, now, 0.16, 'sawtooth', v * 0.45);
+        } else {
+          // Dark Sanctuary Cathedral Gong + Legendary Chime
+          tone(110, 82, now, 0.55, 'sawtooth', v * 0.45);
+          tone(220, 218, now, 0.6, 'sine', v * 0.55);
+          tone(659, 654, now + 0.06, 0.45, 'triangle', v * 0.35);
+        }
+      } catch (e) {}
+    }
+
     function playPipSound(name, volume = 0.4) {
       if (!sfxEnabled) return;
       if (currentUiSkin === 'codec') {
         playCodecSound(name, volume);
+        return;
+      }
+      if (currentUiSkin === 'diablo') {
+        playDiabloSound(name, volume);
         return;
       }
       try {
@@ -2776,11 +3128,46 @@
       <line x1="31" y1="25" x2="33" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     </svg>`;
 
+    const DIABLO_HERO_SVG = `
+    <svg viewBox="0 0 58 60" width="46" height="48" fill="currentColor">
+      <!-- Barbarian Horned Helm -->
+      <path d="M16 14 Q10 6 14 2 Q17 8 21 11 Z" fill="currentColor"/>
+      <path d="M32 14 Q38 6 34 2 Q31 8 27 11 Z" fill="currentColor"/>
+      <circle cx="24" cy="17" r="6.5" fill="currentColor"/>
+      <rect x="21" y="15.5" width="7" height="2" fill="#0d0505"/>
+      <!-- Armored Shoulders & Cloak -->
+      <path d="M14 24 L34 24 L36 42 L13 42 Z" fill="currentColor"/>
+      <path d="M13 26 L6 44 L14 42 Z" fill="currentColor" opacity="0.6"/>
+      <!-- Massive Hellfire Greatsword -->
+      <path d="M34 30 L55 15 L56 19 L37 33 Z" fill="#e8b44c"/>
+      <rect x="31" y="27" width="4" height="9" rx="1" fill="#b58845" transform="rotate(-35 33 31)"/>
+      <!-- Boots -->
+      <rect class="vb-leg-l" x="16" y="42" width="6" height="12" rx="1.5" fill="currentColor"/>
+      <rect class="vb-leg-r" x="26" y="42" width="6" height="12" rx="1.5" fill="currentColor"/>
+    </svg>`;
+
+    const DIABLO_GOBLIN_SVG = `
+    <svg viewBox="0 0 46 36" width="42" height="32" fill="currentColor">
+      <!-- Treasure Goblin Sack of Gold -->
+      <ellipse cx="29" cy="15" rx="11" ry="10" fill="#e8b44c" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="31" cy="13" r="2" fill="#fff3c4"/>
+      <!-- Goblin Head & Pointy Ears -->
+      <circle cx="14" cy="15" r="5" fill="currentColor"/>
+      <polygon points="10,12 4,9 9,16" fill="currentColor"/>
+      <circle cx="12" cy="14.5" r="1.2" fill="#ffdd33"/>
+      <!-- Body & Running Legs -->
+      <path d="M12 20 L22 20 L21 28 L13 28 Z" fill="currentColor"/>
+      <line x1="14" y1="28" x2="11" y2="35" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="20" y1="28" x2="23" y2="35" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`;
+
     function updateHuntUI() {
       const btn = document.getElementById('btnToggleHunt');
       if (btn) {
         if (currentUiSkin === 'codec') {
           btn.textContent = vatsHuntEnabled ? '[ 📦 STEALTH ]' : '[ 📦 OFF ]';
+        } else if (currentUiSkin === 'diablo') {
+          btn.textContent = vatsHuntEnabled ? '[ ⚔️ SLAY ]' : '[ ⚔️ OFF ]';
         } else {
           btn.textContent = vatsHuntEnabled ? '[ 🪳 VATS ]' : '[ 🪳 OFF ]';
         }
@@ -2877,7 +3264,9 @@
       huntLayer.innerHTML = '';
       vbElem = document.createElement('div');
       vbElem.className = 'vb-runner vb-walking';
-      vbElem.innerHTML = currentUiSkin === 'codec' ? SNAKE_SNEAK_SVG : VAULT_BOY_SVG;
+      vbElem.innerHTML = currentUiSkin === 'codec'
+        ? SNAKE_SNEAK_SVG
+        : (currentUiSkin === 'diablo' ? DIABLO_HERO_SVG : VAULT_BOY_SVG);
       vbElem.style.left = `${vbX}px`;
       vbElem.style.transform = `scaleX(${vbDirection})`;
       huntLayer.appendChild(vbElem);
@@ -2968,10 +3357,11 @@
 
       const roachEl = document.createElement('div');
       roachEl.className = 'radroach roach-scuttle';
-      roachEl.innerHTML = currentUiSkin === 'codec' ? GUARD_SVG : RADROACH_SVG;
+      roachEl.innerHTML = currentUiSkin === 'codec'
+        ? GUARD_SVG
+        : (currentUiSkin === 'diablo' ? DIABLO_GOBLIN_SVG : RADROACH_SVG);
       roachEl.style.left = `${rX}px`;
-      if (currentUiSkin === 'codec') {
-        // GUARD_SVG faces left by default -> scaleX(1) faces left, scaleX(-1) faces right
+      if (currentUiSkin === 'codec' || currentUiSkin === 'diablo') {
         roachEl.style.transform = `scaleX(${rDir === -1 ? 1 : -1})`;
       } else {
         roachEl.style.transform = `scaleX(${rDir})`;
@@ -3064,6 +3454,48 @@
             }
           }
         }, 26);
+        return;
+      }
+
+      // DIABLO IV: Barbarian slashes Treasure Goblin -> Legendary Orange Loot Beam!
+      if (currentUiSkin === 'diablo') {
+        vbState = 'aiming';
+        vbElem.classList.remove('vb-walking');
+        const gx = activeRoach.x;
+        const tag = document.createElement('div');
+        tag.className = 'vats-bracket';
+        tag.style.color = '#e8b44c';
+        tag.style.borderColor = '#e8b44c';
+        tag.textContent = '⚔️ WHIRLWIND!';
+        tag.style.left = `${Math.max(4, gx - 24)}px`;
+        huntLayer.appendChild(tag);
+
+        setTimeout(() => {
+          tag.remove();
+          if (activeRoach && activeRoach.el) activeRoach.el.remove();
+          playPipSound('action', 0.45);
+          createGooExplosion(gx + 16, huntLayer);
+
+          const beam = document.createElement('div');
+          beam.className = 'diablo-loot-beam';
+          beam.style.left = `${gx + 14}px`;
+          huntLayer.appendChild(beam);
+
+          const drop = document.createElement('div');
+          drop.className = 'xp-float';
+          drop.style.color = '#ff9922';
+          drop.textContent = '★ LEGENDARY DROP! +666 XP';
+          drop.style.left = `${Math.max(6, gx - 48)}px`;
+          huntLayer.appendChild(drop);
+
+          setTimeout(() => {
+            beam.remove();
+            drop.remove();
+            vbElem.classList.add('vb-walking');
+            vbState = 'patrol';
+            activeRoach = null;
+          }, 1450);
+        }, 320);
         return;
       }
 

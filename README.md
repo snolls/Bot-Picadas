@@ -40,8 +40,11 @@ Selector multi-skin persistente en cabecera: **Fallout Pip-Boy 3000** y **Metal 
 ### 📡 Skin Metal Gear Solid CODEC
 ![Interfaz MGS CODEC](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_codec.png)
 
-### 🌟 Elementos y Funcionalidades Destacadas (`v1.3.1`):
-1. **Selector de Skins (`☢ PIP-BOY` / `📡 MGS CODEC`)**: Cambio instantáneo y persistente entre el terminal RobCo Pip-Boy 3000 y el comunicador táctico CODEC `140.85 MHz` (con barra de señal animada, SFX CODEC y Easter Egg de caja de cartón `[ 📦 STEALTH ]`).
+### 🔥 Skin Diablo IV (Sanctuary)
+![Interfaz Diablo IV](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_diablo.png)
+
+### 🌟 Elementos y Funcionalidades Destacadas (`v1.3.5`):
+1. **Selector Multi-Skin (`☢ PIP-BOY` / `📡 MGS CODEC` / `🔥 DIABLO IV`)**: Cambio instantáneo y persistente entre Fallout Pip-Boy 3000, Metal Gear Solid CODEC (con retratos, Radar Soliton y Solid Snake en caja de cartón) y Diablo IV Sanctuary (con orbes de Vida/Furia, selector de Nivel de Mundo, SFX góticos y Bárbaro cazando Goblins del Tesoro con haz de botín Legendario).
 2. **Audio y SFX Auténticos**: Efectos de sonido originales de Pip-Boy para clics, pestañas y acciones, acompañados de un botón de silencio persistente `[ 🔊 SFX ]` / `[ 🔇 SFX ]`.
 3. **Easter Egg Vault Boy & Mutarachas**: Vault Boy patrullando la base de la terminal y cazando mutarachas radioactivas con su láser VATS (`[ 🪳 VATS ]`).
 4. **Cabecera y Versión**: Indicador de versión activa (`v1.3.0`) con comprobación automática y manual al hacer clic.
