@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.5] — 2026-12-02
+
+### 🕶️ Camuflaje Total 100% UI
+- **Editor de Días, Festivos, Historial y Log Discretos**: Eliminadas todas las menciones restantes a "Día laborable", "Jornada partida", "Tramo", "Hora Entrada/Salida", "Cliente/Teletrabajo/Oficina", "Excepciones", "Portal" y ubicaciones corporativas en el historial; todo usa terminología del universo de cada skin.
+
+---
+
 ## [v1.4.4] — 2026-12-02
 
 ### 🐛 Hotfix Crítico

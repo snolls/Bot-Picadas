@@ -2656,7 +2656,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.4</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.5</span>
       </div>
     </div>
 
@@ -2856,12 +2856,12 @@
               <div class="day-editor-header">
                 <span class="day-editor-name" id="dayEditorTitle">Lunes</span>
                 <span id="dayEditorSubtitle"
-                  style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">Día
-                  Laborable</span>
+                  style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">Evento
+                  Activo</span>
               </div>
 
               <div class="switch-row">
-                <span class="switch-label">📅 Día laborable activo</span>
+                <span class="switch-label">📅 Activo este día</span>
                 <label class="toggle-switch">
                   <input type="checkbox" id="chkDayActive" onchange="updateSelectedDayData()">
                   <span class="slider"></span>
@@ -2869,58 +2869,57 @@
               </div>
 
               <div class="switch-row">
-                <span class="switch-label">✂️ Jornada partida (2 tramos)</span>
+                <span class="switch-label">⚔️ Doble fase (2 ciclos)</span>
                 <label class="toggle-switch">
                   <input type="checkbox" id="chkDayPartido" onchange="togglePartidoMode()">
                   <span class="slider"></span>
                 </label>
               </div>
 
-              <!-- Tramo 1 -->
+              <!-- Fase 1 -->
               <div class="time-slot-box">
-                <div class="slot-title" id="slot1Title">Tramo 1 (Mañana / Jornada Continua)</div>
+                <div class="slot-title" id="slot1Title">Fase 1 (Ciclo Único)</div>
                 <div class="time-inputs-row">
                   <div class="input-field">
-                    <label>Hora Entrada</label>
+                    <label>Inicio</label>
                     <input type="time" id="dayEntrada1" value="08:00" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
                   </div>
                   <div class="input-field">
-                    <label>Hora Salida</label>
+                    <label>Fin</label>
                     <input type="time" id="daySalida1" value="16:30" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
                   </div>
                 </div>
               </div>
 
-              <!-- Tramo 2 (Partido) -->
+              <!-- Fase 2 -->
               <div class="time-slot-box" id="boxTramo2" style="display:none;">
-                <div class="slot-title">Tramo 2 (Tarde)</div>
+                <div class="slot-title">Fase 2</div>
                 <div class="time-inputs-row">
                   <div class="input-field">
-                    <label>Hora Entrada 2</label>
+                    <label>Inicio 2</label>
                     <input type="time" id="dayEntrada2" value="15:30" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
                   </div>
                   <div class="input-field">
-                    <label>Hora Salida 2</label>
+                    <label>Fin 2</label>
                     <input type="time" id="daySalida2" value="19:00" oninput="updateSelectedDayData()" onchange="updateSelectedDayData()">
                   </div>
                 </div>
               </div>
 
-              <!-- Modalidad de Presencia para este día -->
+              <!-- Zona Predeterminada para este día -->
               <div style="margin-top:8px;">
-                <label class="config-label">Modalidad Predeterminada</label>
+                <label id="dayModeSectionLabel" class="config-label">Zona Predeterminada</label>
                 <div class="day-type-picker">
                   <button class="day-type-btn active" data-type="Cliente"
-                    onclick="setDayType('Cliente')">Cliente</button>
+                    onclick="setDayType('Cliente')">Yermo</button>
                   <button class="day-type-btn" data-type="Teletrabajo"
-                    onclick="setDayType('Teletrabajo')">Teletrabajo</button>
-                  <button class="day-type-btn" data-type="Oficina" onclick="setDayType('Oficina')">Oficina</button>
+                    onclick="setDayType('Teletrabajo')">Refugio</button>
+                  <button class="day-type-btn" data-type="Oficina" onclick="setDayType('Oficina')">Base</button>
                 </div>
               </div>
 
               <div class="day-actions-row" style="margin-top:10px;">
-                <button class="btn-copy-weekdays" onclick="copiarALaborables()">📋 Copiar horario a
-                  Lunes-Viernes</button>
+                <button class="btn-copy-weekdays" onclick="copiarALaborables()">📋 Aplicar a Lun–Vie</button>
               </div>
             </div>
 
@@ -2953,7 +2952,7 @@
                 <span id="holidaysSectionTitle">⏸️ Días de Pausa</span>
               </div>
               <span id="holidaysCount"
-                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved); font-weight:700;">0 excepciones</span>
+                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved); font-weight:700;">0 pausas</span>
             </div>
 
             <!-- Mini Calendario Industrial -->
@@ -2985,7 +2984,7 @@
                   <span id="calSelectedStatus" style="font-size:0.65rem; font-weight:800; font-family:var(--font-engraved); text-transform:uppercase;"></span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="text" id="inputHolidayMotivo" placeholder="Motivo (ej: Festivo, Puente...)"
+                  <input type="text" id="inputHolidayMotivo" placeholder="Etiqueta (ej: Pausa, Evento...)"
                     style="background:#111417; border:1px solid #333a46; border-radius:4px; color:#fff; padding:6px 8px; font-family:var(--font-engraved); font-size:0.75rem; flex:1; min-width:0; box-sizing:border-box;">
                   <button id="btnToggleFestivo" onclick="accionToggleFestivo()"
                     style="background:#23272f; border:1px solid #3d4553; color:#00ff88; padding:6px 10px; border-radius:4px; font-family:var(--font-engraved); font-size:0.72rem; font-weight:800; cursor:pointer; text-transform:uppercase; white-space:nowrap; flex-shrink:0;">
@@ -3014,7 +3013,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.4.4</div>
+      <div id="footerOsLabel">ROBCO OS v1.4.5</div>
     </div>
 
     <!-- Authentic Diablo IV Bottom Action HUD (Life Globe + 10-Pip Paragon XP Bar + Resource Globe) -->
@@ -3027,7 +3026,7 @@
         <div class="diablo-xp-meta">
           <span>LVL 100 · PARAGON 240</span>
           <span id="diabloBottomTier">WT IV: TORMENT</span>
-          <span>SANCTUARY v1.4.4</span>
+          <span>SANCTUARY v1.4.5</span>
         </div>
         <div class="diablo-xp-bar" title="Experiencia de Santuario">
           <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
@@ -3200,7 +3199,7 @@
         pauseTitle: '⏸️ TEMPORIZADOR EN PAUSA',
         pauseDetail: 'Eventos automáticos suspendidos',
         logInit: 'TERMINAL ROBCO LISTO.',
-        osLabel: 'ROBCO OS v1.4.4'
+        osLabel: 'ROBCO OS v1.4.5'
       },
       codec: {
         docTitle: 'CODEC 140.85',
@@ -3224,7 +3223,7 @@
         pauseTitle: '⏸️ ENLACE EN ESPERA',
         pauseDetail: 'Sincronización automática pausada',
         logInit: 'ENLACE CODEC LISTO.',
-        osLabel: 'FOXHOUND OS v1.4.4'
+        osLabel: 'FOXHOUND OS v1.4.5'
       },
       diablo: {
         docTitle: 'Santuario IV',
@@ -3248,7 +3247,7 @@
         pauseTitle: '⏸️ EVENTOS EN PAUSA',
         pauseDetail: 'Temporizadores de Santuario pausados',
         logInit: 'TOMO DE SANTUARIO LISTO.',
-        osLabel: 'SANCTUARY OS v1.4.4'
+        osLabel: 'SANCTUARY OS v1.4.5'
       }
     };
 
@@ -3455,6 +3454,10 @@
       if (bC) bC.textContent = v.modes.Cliente;
       if (bT) bT.textContent = v.modes.Teletrabajo;
       if (bO) bO.textContent = v.modes.Oficina;
+      document.querySelectorAll('.day-type-btn').forEach(btn => {
+        const dt = btn.getAttribute('data-type');
+        if (dt && v.modes[dt]) btn.textContent = v.modes[dt];
+      });
       if (bIn) bIn.textContent = v.btnIn;
       if (bOut) bOut.textContent = v.btnOut;
       if (scT) scT.textContent = v.schedTitle;
@@ -4503,10 +4506,12 @@
         const tagLabel = isEntrada ? v.tagIn : v.tagOut;
         const row = document.createElement('div');
         row.className = 'history-item';
+        const rawLoc = (f.ubicacion || '').toLowerCase();
+        const disguisedLoc = rawLoc.includes('tele') ? v.modes.Teletrabajo : (rawLoc.includes('ofic') ? v.modes.Oficina : v.modes.Cliente);
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="history-tag ${tagClass}">${icon} ${tagLabel}</span>
-            <span class="history-loc">${f.ubicacion || v.modes.Cliente}</span>
+            <span class="history-loc">${disguisedLoc}</span>
           </div>
           <span class="history-time">${f.hora}</span>
         `;
@@ -4650,7 +4655,7 @@
       };
 
       document.getElementById('dayEditorTitle').textContent = `${dayNames[selectedDayIdx]}`;
-      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Día Laborable Activo' : 'Día No Laborable';
+      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Evento Activo' : 'En Pausa';
       document.getElementById('chkDayActive').checked = !!day.activo;
       document.getElementById('chkDayPartido').checked = !!day.partido;
       document.getElementById('dayEntrada1').value = day.entrada_1 || '08:00';
@@ -4660,7 +4665,7 @@
 
       const boxTramo2 = document.getElementById('boxTramo2');
       boxTramo2.style.display = day.partido ? 'block' : 'none';
-      document.getElementById('slot1Title').textContent = day.partido ? 'Tramo 1 (Mañana)' : 'Tramo 1 (Jornada Continua)';
+      document.getElementById('slot1Title').textContent = day.partido ? 'Fase 1 (Ciclo 1)' : 'Fase 1 (Ciclo Único)';
 
       document.querySelectorAll('.day-type-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-type') === (day.tipo || 'Cliente'));
@@ -4671,7 +4676,7 @@
       const isPartido = document.getElementById('chkDayPartido').checked;
       const boxTramo2 = document.getElementById('boxTramo2');
       boxTramo2.style.display = isPartido ? 'block' : 'none';
-      document.getElementById('slot1Title').textContent = isPartido ? 'Tramo 1 (Mañana)' : 'Tramo 1 (Jornada Continua)';
+      document.getElementById('slot1Title').textContent = isPartido ? 'Fase 1 (Ciclo 1)' : 'Fase 1 (Ciclo Único)';
       updateSelectedDayData();
     }
 
@@ -4702,7 +4707,7 @@
       const activeTypeBtn = document.querySelector('.day-type-btn.active');
       day.tipo = activeTypeBtn ? activeTypeBtn.getAttribute('data-type') : 'Cliente';
 
-      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Día Laborable Activo' : 'Día No Laborable';
+      document.getElementById('dayEditorSubtitle').textContent = day.activo ? 'Evento Activo' : 'En Pausa';
       renderDaysTabs();
     }
 
@@ -5026,10 +5031,10 @@
       }
 
       const festivos = (configState && Array.isArray(configState.festivos)) ? configState.festivos : [];
-      if (countEl) countEl.textContent = `${festivos.length} ${festivos.length === 1 ? 'excepción' : 'excepciones'}`;
+      if (countEl) countEl.textContent = `${festivos.length} ${festivos.length === 1 ? 'pausa' : 'pausas'}`;
 
       if (festivos.length === 0) {
-        container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:8px;">SIN FESTIVOS NI EXCEPCIONES</div>';
+        container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:8px;">SIN PAUSAS PROGRAMADAS</div>';
         return;
       }
 
@@ -5156,7 +5161,7 @@
     }
 
     async function checkStatus() {
-      log('CONSULTANDO PORTAL...');
+      log('SINCRONIZANDO...');
       try {
         const res = await fetch('/api/status');
         const data = await res.json();
@@ -5164,7 +5169,9 @@
           renderUserUI(data.usuario);
           if (data.ultimo_fichaje) {
             updateStatusUI(data.ultimo_fichaje);
-            log(`ESTADO: ${data.ultimo_fichaje.tipo.toUpperCase()} @ ${data.ultimo_fichaje.hora || '--:--'}`);
+            const v = getSkinVocab();
+            const stLbl = data.ultimo_fichaje.tipo === 'entrada' ? v.statusIn : (data.ultimo_fichaje.tipo === 'salida' ? v.statusOut : 'EN ESPERA');
+            log(`ESTADO: ${stLbl} @ ${data.ultimo_fichaje.hora || '--:--'}`);
           }
           if (data.fichajes_hoy) renderHistory(data.fichajes_hoy);
         } else {
