@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.3.9"
+APP_VERSION = "1.4.0"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:

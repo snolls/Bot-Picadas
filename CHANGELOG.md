@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.0] — 2026-12-02
+
+### 🎨 Ajuste UX Diablo IV
+- **Eliminación de Barra de Habilidades**: Retirados los 6 botones de habilidades del HUD de Santuario para evitar confusiones con los controles reales de fichaje, manteniendo los orbes de Vida/Recurso, selector de clase y Nivel de Mundo.
+
+---
+
 ## [v1.3.9] — 2026-12-02
 
 ### 🎨 Rediseño Total Diablo IV (100% Cobertura UI)

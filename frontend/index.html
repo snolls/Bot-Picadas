@@ -2517,7 +2517,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.9</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.0</span>
       </div>
     </div>
 
@@ -2590,14 +2590,6 @@
           <span class="diablo-region-title">SANCTUARY // KYOVASHAD</span>
           <button id="diabloClassBtn" class="diablo-tier-btn" onclick="cycleDiabloClass()" title="Cambiar Clase">⚔️ BARBARIAN</button>
           <button id="diabloTierBtn" class="diablo-tier-btn" onclick="cycleWorldTier()" title="Cambiar Nivel de Mundo">WT IV: TORMENT</button>
-        </div>
-        <div class="diablo-skill-bar" title="Accesos Rápidos de Santuario">
-          <button id="dSkill1" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'status')" title="[1] Consultar Estado del Portal">🔄<span class="diablo-skill-key">1</span></button>
-          <button id="dSkill2" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'goblin')" title="[2] Invocar Goblin del Tesoro (Botín Legendario)">🌪️<span class="diablo-skill-key">2</span></button>
-          <button id="dSkill3" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'auto')" title="[3] Activar/Desactivar Fichaje Automático">🛡️<span class="diablo-skill-key">3</span></button>
-          <button id="dSkill4" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'theme')" title="[4] Cambiar Paleta de Color">🔥<span class="diablo-skill-key">4</span></button>
-          <button id="dSkillQ" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'save')" title="[Q] Guardar Configuración Semanal">🧪<span class="diablo-skill-key">Q</span></button>
-          <button id="dSkillT" class="diablo-skill-slot" onclick="triggerDiabloSkill(this, 'update')" title="[T] Buscar Actualizaciones en GitHub">🌀<span class="diablo-skill-key">T</span></button>
         </div>
         <div id="diabloLoreLine" class="diablo-lore-line">"By three they come... Mantén tus fichajes bajo control."</div>
       </div>
@@ -2891,7 +2883,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.3.9</div>
+      <div id="footerOsLabel">ROBCO OS v1.4.0</div>
     </div>
   </div>
 
@@ -3207,7 +3199,7 @@
         if (s2) s2.textContent = 'O2 100%';
         if (s3) s3.textContent = `FREQ ${curC.freq}`;
         if (s4) s4.textContent = 'CAMO 95%';
-        if (osEl) osEl.textContent = 'FOXHOUND OS v1.3.9';
+        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.0';
       } else if (skinName === 'diablo') {
         const curT = DIABLO_WORLD_TIERS[diabloTierIdx];
         document.title = 'Diablo IV // Control Horario Santuario';
@@ -3218,7 +3210,7 @@
         if (s2) s2.textContent = `${DIABLO_CLASSES[diabloClassIdx].res} 100/100`;
         if (s3) s3.textContent = curT.code;
         if (s4) s4.textContent = 'PARAGON 240';
-        if (osEl) osEl.textContent = 'SANCTUARY OS v1.3.9';
+        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.0';
         applyDiabloClassUI();
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
@@ -3229,7 +3221,7 @@
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.3.9';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.4.0';
       }
 
       applyPipTheme(currentPipTheme, false);
