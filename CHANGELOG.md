@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.6] — 2026-12-02
+
+### 🎨 Mejora Integral Skin Diablo IV (Sanctuary)
+- **Barra de Habilidades Interactiva**: 6 ranuras clásicas (`[1] Bash`, `[2] Whirlwind`, `[3] Iron Skin`, `[4] Wrath`, `[Q] Poción`, `[T] Portal`) con cooldown y sonido gótico (pulsar Whirlwind invoca un Goblin del Tesoro).
+- **Selector de Clase Dinámico**: Alterna entre `BARBARIAN`, `NECROMANCER`, `SORCERER`, `ROGUE` y `DRUID`, cambiando el orbe de recurso (`FURY` / `ESSENCE` / `MANA` / `ENERGY` / `SPIRIT`), su color y frases de Santuario.
+- **Emblema de Lilith, Cresta Helltide y Filigranas**: Corona astada de Lilith en cabecera, medalla **HELLTIDE** en la tarjeta de estado y diamantes dorados `✦` en paneles.
+
+---
+
 ## [v1.3.5] — 2026-12-02
 
 ### 🎨 Nueva Temática: Diablo IV (Sanctuary)
