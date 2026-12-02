@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.2] — 2026-12-02
+
+### 🎨 Ajuste Diablo IV
+- **Paleta Carmesí Fija**: Ocultado el selector de colores en la skin Diablo IV y bloqueada la estética siempre en rojo carmesí de Lilith (conservando el color guardado para Pip-Boy y MGS CODEC).
+
+---
+
 ## [v1.4.1] — 2026-12-02
 
 ### 🎨 Rediseño Auténtico Diablo IV (Estilo Juego Real) + Fix Desbordamiento

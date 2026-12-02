@@ -2483,7 +2483,8 @@
       box-shadow: 0 0 8px rgba(230, 69, 46, 0.65) !important;
     }
     /* Authentic Diablo IV Bottom Action HUD (Replaces Pip-Boy Footer!) */
-    body[data-skin="diablo"] .pip-footer {
+    body[data-skin="diablo"] .pip-footer,
+    body[data-skin="diablo"] .pip-theme-picker {
       display: none !important;
     }
     .diablo-bottom-hud {
@@ -2655,7 +2656,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.1</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.2</span>
       </div>
     </div>
 
@@ -3013,7 +3014,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.4.1</div>
+      <div id="footerOsLabel">ROBCO OS v1.4.2</div>
     </div>
 
     <!-- Authentic Diablo IV Bottom Action HUD (Life Globe + 10-Pip Paragon XP Bar + Resource Globe) -->
@@ -3026,7 +3027,7 @@
         <div class="diablo-xp-meta">
           <span>LVL 100 · PARAGON 240</span>
           <span id="diabloBottomTier">WT IV: TORMENT</span>
-          <span>SANCTUARY v1.4.1</span>
+          <span>SANCTUARY v1.4.2</span>
         </div>
         <div class="diablo-xp-bar" title="Experiencia de Santuario">
           <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
@@ -3273,13 +3274,23 @@
     let currentPipTheme = localStorage.getItem('pipboy_theme') || 'green';
 
     function applyPipTheme(themeName, persist = true) {
-      const paletteMap = currentUiSkin === 'codec'
-        ? CODEC_THEMES
-        : (currentUiSkin === 'diablo' ? DIABLO_THEMES : PIP_THEMES);
+      const root = document.documentElement;
+      if (currentUiSkin === 'diablo') {
+        const theme = DIABLO_THEMES.red;
+        for (const [prop, val] of Object.entries(theme)) {
+          root.style.setProperty(prop, val);
+        }
+        root.style.setProperty('--lcd-text', theme['--pip-green']);
+        root.style.setProperty('--lcd-border', theme['--pip-green']);
+        root.style.setProperty('--lcd-dim', theme['--pip-dim']);
+        root.style.setProperty('--text-bright', theme['--pip-green']);
+        root.style.setProperty('--text-label', theme['--pip-dim']);
+        return;
+      }
+      const paletteMap = currentUiSkin === 'codec' ? CODEC_THEMES : PIP_THEMES;
       if (!paletteMap[themeName]) themeName = 'green';
       currentPipTheme = themeName;
       const theme = paletteMap[themeName];
-      const root = document.documentElement;
 
       for (const [prop, val] of Object.entries(theme)) {
         root.style.setProperty(prop, val);
@@ -3356,7 +3367,7 @@
         if (s2) s2.textContent = 'O2 100%';
         if (s3) s3.textContent = `FREQ ${curC.freq}`;
         if (s4) s4.textContent = 'CAMO 95%';
-        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.1';
+        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.2';
       } else if (skinName === 'diablo') {
         const curT = DIABLO_WORLD_TIERS[diabloTierIdx];
         document.title = 'Diablo IV // Control Horario Santuario';
@@ -3367,7 +3378,7 @@
         if (s2) s2.textContent = `${DIABLO_CLASSES[diabloClassIdx].res} 100/100`;
         if (s3) s3.textContent = curT.code;
         if (s4) s4.textContent = 'PARAGON 240';
-        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.1';
+        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.2';
         applyDiabloClassUI();
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
@@ -3378,7 +3389,7 @@
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.4.1';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.4.2';
       }
 
       applyPipTheme(currentPipTheme, false);
