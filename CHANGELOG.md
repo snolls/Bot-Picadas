@@ -4,6 +4,14 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.1] — 2026-12-02
+
+### 🎨 Skins y Temáticas (Multi-Skin System)
+- **Selector de Skins Persistente**: Nuevo selector en cabecera (`☢ PIP-BOY` / `📡 MGS CODEC`) guardado permanentemente en `localStorage` y `horarios_config.json` (`ui_skin`).
+- **Skin Metal Gear Solid CODEC**: Estética táctica MGS (`140.85 MHz`), barra HUD con ecualizador de señal animado, 5 variantes cromáticas CODEC (Shadow Moses Jade, Big Shell Cyan, Snake Eater Olive, Otacon Ice, FOXHOUND Alert), sonidos CODEC sintetizados (ring/beep/alert) y Easter Egg de Solid Snake en caja de cartón (`[ 📦 STEALTH ]`).
+
+---
+
 ## [v1.3.0] — 2026-12-01
 
 ### 🔒 Seguridad (Security Hardening)

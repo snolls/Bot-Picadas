@@ -30,14 +30,18 @@ Medidas de seguridad integradas:
 
 ---
 
-## 📸 Vista de la Interfaz Web Pip-Boy 3000 (`http://127.0.0.1:8090`)
+## 📸 Vistas de la Interfaz Web (`http://127.0.0.1:8090`)
 
-Terminal retrofuturista estilo **RobCo Industries Termlink / Pip-Boy 3000** con curvatura CRT, líneas de escaneo de fósforo animadas, chasis militar y paleta táctica configurable:
+Selector multi-skin persistente en cabecera: **Fallout Pip-Boy 3000** y **Metal Gear Solid CODEC (140.85 MHz)**, ambos con 5 paletas cromáticas, efectos de sonido temáticos y animaciones de patrulla opcionales:
 
-![Interfaz Web](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_dashboard.png)
+### ☢ Skin Fallout Pip-Boy 3000
+![Interfaz Pip-Boy](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_dashboard.png)
 
-### 🌟 Elementos y Funcionalidades Destacadas (`v1.3.0`):
-1. **Selector de Color Pip-Boy**: 5 temas cromáticos intercambiables mediante LEDs interactivos con persistencia permanente en `localStorage` (Verde, Ámbar, Azul, Blanco, Rojo).
+### 📡 Skin Metal Gear Solid CODEC
+![Interfaz MGS CODEC](https://github.com/snolls/Bot-Picadas/raw/main/docs/images/interfaz_codec.png)
+
+### 🌟 Elementos y Funcionalidades Destacadas (`v1.3.1`):
+1. **Selector de Skins (`☢ PIP-BOY` / `📡 MGS CODEC`)**: Cambio instantáneo y persistente entre el terminal RobCo Pip-Boy 3000 y el comunicador táctico CODEC `140.85 MHz` (con barra de señal animada, SFX CODEC y Easter Egg de caja de cartón `[ 📦 STEALTH ]`).
 2. **Audio y SFX Auténticos**: Efectos de sonido originales de Pip-Boy para clics, pestañas y acciones, acompañados de un botón de silencio persistente `[ 🔊 SFX ]` / `[ 🔇 SFX ]`.
 3. **Easter Egg Vault Boy & Mutarachas**: Vault Boy patrullando la base de la terminal y cazando mutarachas radioactivas con su láser VATS (`[ 🪳 VATS ]`).
 4. **Cabecera y Versión**: Indicador de versión activa (`v1.3.0`) con comprobación automática y manual al hacer clic.

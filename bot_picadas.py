@@ -155,6 +155,7 @@ def load_config() -> Dict[str, Any]:
         "fecha_programada_hoy": None,
         "festivos": [],
         "pipboy_theme": "green",
+        "ui_skin": "pipboy",
         "sfx_enabled": True,
         "vats_hunt": True,
         "dias_config": get_default_dias_config()
@@ -792,7 +793,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.3.1"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1247,6 +1248,8 @@ class WebAppHandler(BaseHTTPRequestHandler):
                 cfg["festivos"] = new_cfg["festivos"]
             if "pipboy_theme" in new_cfg and isinstance(new_cfg["pipboy_theme"], str):
                 cfg["pipboy_theme"] = new_cfg["pipboy_theme"]
+            if "ui_skin" in new_cfg and new_cfg["ui_skin"] in ("pipboy", "codec"):
+                cfg["ui_skin"] = new_cfg["ui_skin"]
             if "sfx_enabled" in new_cfg:
                 cfg["sfx_enabled"] = bool(new_cfg["sfx_enabled"])
             if "vats_hunt" in new_cfg:
