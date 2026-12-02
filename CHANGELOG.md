@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.6] — 2026-12-02
+
+### 🕶️ Leyenda Discreta Bajo Demanda
+- **Botón `[ ? ]` y Tooltips**: Añadido botón discreto `[ ? ]` oculto por defecto para desplegar la equivalencia exacta de zonas y acciones según la skin activa, además de tooltips nativos al pasar el ratón por cada botón.
+
+---
+
 ## [v1.4.5] — 2026-12-02
 
 ### 🕶️ Camuflaje Total 100% UI
