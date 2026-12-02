@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.4] — 2026-12-02
+
+### 🐛 Correcciones (Fixes)
+- **Animación Solid Snake en Caja de Cartón**: Corregido bloqueo en los bordes donde el soldado Genoma aparecía encima de Snake sin activar el escondite; ahora el guardia aparece siempre desde el extremo opuesto, avanza hacia Snake, y Snake se esconde inmediatamente en su caja `THE ORANGE` (`📦 ESCONDIDO...`) hasta que el guardia inspecciona y se retira.
+
+---
+
 ## [v1.3.3] — 2026-12-02
 
 ### 🎨 Mejora Integral Skin Metal Gear Solid CODEC
