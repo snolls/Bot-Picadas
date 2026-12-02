@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.4] — 2026-12-02
+
+### 🐛 Hotfix Crítico
+- **Inicialización de UI**: Corregido error `ReferenceError` (TDZ) en `applyUiSkin()` al arrancar antes de inicializar `_lastStatusCache` y `configState`, que impedía renderizar el panel principal en `v1.4.3`.
+
+---
+
 ## [v1.4.3] — 2026-12-02
 
 ### 🕶️ Modo Discreto In-Universe (100% Español)
