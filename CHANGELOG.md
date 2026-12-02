@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.3] — 2026-12-02
+
+### 🎨 Mejora Integral Skin Metal Gear Solid CODEC
+- **Panel CODEC Clásico de 3 Módulos**: Retratos tácticos de fósforo (`COLONEL` / `OTACON` / `MERYL` / `MEI LING` / `MASTER` ↔ `SOLID SNAKE`), selector interactivo de frecuencias (`[ ◄ ] MEMORY [ ► ]`), ecualizador de voz y diálogos temáticos.
+- **Radar Soliton Animado**: Mini-radar táctico con barrido rotatorio integrado en la tarjeta de estado.
+- **Animación Solid Snake en Caja de Cartón (`[ 📦 STEALTH ]`)**: Solid Snake patrulla en sigilo y se esconde dentro de la caja `THE ORANGE` al acercarse un soldado Genoma, quien investiga con `? "SOLO UNA CAJA..."` antes de marcharse.
+
+---
+
 ## [v1.3.2] — 2026-12-02
 
 ### 🐛 Correcciones Críticas (Hotfix)

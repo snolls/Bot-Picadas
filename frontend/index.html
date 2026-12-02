@@ -1654,17 +1654,17 @@
 
     .codec-hud-bar {
       display: none;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 12px;
-      padding: 7px 12px;
-      margin: -6px 0 14px 0;
-      background: linear-gradient(90deg, rgba(6, 36, 28, 0.92) 0%, rgba(3, 18, 15, 0.96) 50%, rgba(6, 36, 28, 0.92) 100%);
+      gap: 10px;
+      padding: 8px 10px;
+      margin: -4px 0 14px 0;
+      background: linear-gradient(90deg, rgba(4, 26, 21, 0.95) 0%, rgba(2, 14, 12, 0.98) 50%, rgba(4, 26, 21, 0.95) 100%);
       border: 1px solid var(--pip-dim);
-      border-left: 3px solid var(--pip-green);
-      border-right: 3px solid var(--pip-green);
+      border-top: 2px solid var(--pip-green);
+      border-bottom: 2px solid var(--pip-green);
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       position: relative;
@@ -1673,10 +1673,65 @@
     body[data-skin="codec"] .codec-hud-bar {
       display: flex;
     }
+    .codec-portrait-card {
+      width: 112px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(12, 54, 42, 0.55) 0%, rgba(2, 16, 13, 0.92) 100%);
+      border: 1px solid var(--pip-dim);
+      box-shadow: inset 0 0 14px rgba(54, 245, 165, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 3px 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .codec-portrait-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+    .codec-portrait-card svg {
+      width: 58px;
+      height: 52px;
+      color: var(--pip-green);
+      filter: drop-shadow(0 0 4px var(--pip-dim));
+    }
+    .codec-portrait-label {
+      width: 100%;
+      text-align: center;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--pip-green);
+      background: rgba(0, 0, 0, 0.65);
+      border-top: 1px solid var(--pip-dim);
+      padding: 2px 2px;
+      letter-spacing: 0.09em;
+    }
+    .codec-center-panel {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2px 6px;
+    }
+    .codec-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .codec-freq-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       color: var(--pip-green);
       text-shadow: 0 0 8px var(--pip-dim);
     }
@@ -1692,27 +1747,31 @@
       50% { opacity: 0.35; transform: scale(0.8); }
     }
     .codec-freq-num {
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
     }
     .codec-signal-bars {
       display: flex;
       align-items: flex-end;
+      justify-content: center;
       gap: 3px;
-      height: 18px;
-      padding: 0 8px;
+      height: 20px;
+      width: 100%;
+      padding: 2px 6px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(54, 245, 165, 0.22);
     }
     .codec-signal-bars span {
       display: block;
-      width: 4px;
+      width: 5px;
       background: var(--pip-green);
       box-shadow: 0 0 4px var(--pip-dim);
-      animation: codecEq 1.1s infinite ease-in-out alternate;
+      animation: codecEq 1.05s infinite ease-in-out alternate;
     }
-    .codec-signal-bars span:nth-child(odd) { animation-duration: 0.85s; }
-    .codec-signal-bars span:nth-child(3n) { animation-duration: 1.35s; }
-    .codec-signal-bars span:nth-child(1)  { height: 28%; animation-delay: 0.05s; }
+    .codec-signal-bars span:nth-child(odd) { animation-duration: 0.8s; }
+    .codec-signal-bars span:nth-child(3n) { animation-duration: 1.3s; }
+    .codec-signal-bars span:nth-child(1)  { height: 30%; animation-delay: 0.05s; }
     .codec-signal-bars span:nth-child(2)  { height: 55%; animation-delay: 0.15s; }
     .codec-signal-bars span:nth-child(3)  { height: 85%; animation-delay: 0.25s; }
     .codec-signal-bars span:nth-child(4)  { height: 65%; animation-delay: 0.10s; }
@@ -1724,22 +1783,115 @@
     .codec-signal-bars span:nth-child(10) { height: 88%; animation-delay: 0.18s; }
     .codec-signal-bars span:nth-child(11) { height: 40%; animation-delay: 0.08s; }
     .codec-signal-bars span:nth-child(12) { height: 72%; animation-delay: 0.22s; }
+    .codec-signal-bars span:nth-child(13) { height: 90%; animation-delay: 0.14s; }
+    .codec-signal-bars span:nth-child(14) { height: 50%; animation-delay: 0.26s; }
     @keyframes codecEq {
-      0% { transform: scaleY(0.28); opacity: 0.55; }
+      0% { transform: scaleY(0.25); opacity: 0.5; }
       100% { transform: scaleY(1); opacity: 1; }
     }
-    .codec-mem-tag {
-      color: var(--pip-dim);
-      font-size: 0.66rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .codec-mem-tag strong {
+    .codec-subtitle-line {
+      font-size: 0.64rem;
       color: var(--pip-green);
+      opacity: 0.88;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .codec-tune-btn {
+      background: rgba(0, 0, 0, 0.6);
       border: 1px solid var(--pip-dim);
-      padding: 1px 5px;
-      background: rgba(0, 0, 0, 0.5);
+      color: var(--pip-green);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      padding: 1px 6px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: all 0.12s ease;
+    }
+    .codec-tune-btn:hover {
+      border-color: var(--pip-green);
+      background: var(--pip-dark);
+      box-shadow: 0 0 6px var(--pip-dim);
+    }
+
+    /* Soliton Radar Mini-Widget inside Status Card (CODEC only) */
+    .soliton-radar {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      width: 50px;
+      height: 50px;
+      border: 1px solid var(--pip-green);
+      background:
+        linear-gradient(rgba(54, 245, 165, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(54, 245, 165, 0.16) 1px, transparent 1px),
+        rgba(2, 22, 18, 0.92);
+      background-size: 10px 10px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(20, 135, 93, 0.45);
+      pointer-events: none;
+    }
+    body[data-skin="codec"] .soliton-radar {
+      display: block;
+    }
+    .soliton-radar::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(54, 245, 165, 0.45) 45deg, transparent 65deg);
+      animation: radarSweep 3.2s linear infinite;
+    }
+    .soliton-radar::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 5px; height: 5px;
+      margin: -2.5px 0 0 -2.5px;
+      background: var(--pip-green);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--pip-green);
+    }
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .soliton-tag {
+      position: absolute;
+      bottom: 1px;
+      left: 2px;
+      font-size: 0.44rem;
+      color: var(--pip-green);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 3px #000;
+    }
+
+    /* Tactical Guard Question Mark & Vision Cone in CODEC Stealth */
+    .mgs-question-pop {
+      position: absolute;
+      bottom: 34px;
+      color: #ffdd33;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 0 8px rgba(255, 221, 51, 0.85);
+      white-space: nowrap;
+      pointer-events: none !important;
+      animation: mgsPop 0.25s ease-out;
+    }
+    @keyframes mgsPop {
+      0% { transform: scale(0.4) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .snake-hiding-box {
+      filter: drop-shadow(0 0 6px var(--pip-green));
+      animation: boxDrop 0.18s ease-out;
+    }
+    @keyframes boxDrop {
+      0% { transform: translateY(-10px) scaleY(1.15); }
+      100% { transform: translateY(0) scaleY(1); }
     }
 
     /* MGS CODEC Chassis & Tactical Override */
@@ -1840,25 +1992,61 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.2</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.3</span>
       </div>
     </div>
 
-    <!-- Metal Gear Solid CODEC Frequency HUD Bar (Visible only in CODEC skin) -->
-    <div id="codecHudBar" class="codec-hud-bar" aria-hidden="true">
-      <div class="codec-freq-box">
-        <span class="codec-ptt-dot"></span>
-        <span>PTT</span>
-        <span class="codec-freq-num">140.85</span>
-        <span style="font-size:0.65rem; color:var(--pip-dim);">MHz</span>
+    <!-- Metal Gear Solid Classic 3-Panel CODEC Comm-Link HUD (Visible only in CODEC skin) -->
+    <div id="codecHudBar" class="codec-hud-bar">
+      <!-- Left Portrait: Caller (Colonel / Otacon / Meryl / Mei Ling) -->
+      <div class="codec-portrait-card" title="CODEC Contact">
+        <svg viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M18 54 C18 41, 24 37, 32 37 C40 37, 46 41, 46 54" fill="rgba(54,245,165,0.12)"/>
+          <path d="M22 24 C22 14, 42 14, 42 24 C42 32, 37 36, 32 36 C27 36, 22 32, 22 24 Z" fill="rgba(54,245,165,0.14)"/>
+          <path d="M21 20 C22 12, 42 12, 43 20 L41 16 L23 16 Z" fill="currentColor" opacity="0.65"/>
+          <line x1="26" y1="24" x2="30" y2="24" stroke-width="2"/>
+          <line x1="34" y1="24" x2="38" y2="24" stroke-width="2"/>
+          <path d="M29 31 Q32 33 35 31"/>
+          <path d="M20 22 L17 22 L17 30 L21 31" stroke-width="1.4"/>
+        </svg>
+        <div id="codecCallerName" class="codec-portrait-label">COLONEL</div>
       </div>
-      <div class="codec-signal-bars" title="CODEC Signal">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
+
+      <!-- Center: Frequency, Signal Equalizer, Tune Controls & Dialogue -->
+      <div class="codec-center-panel">
+        <div class="codec-top-row">
+          <div class="codec-freq-box">
+            <span class="codec-ptt-dot"></span>
+            <span>PTT</span>
+            <span id="codecFreqDisplay" class="codec-freq-num">140.85</span>
+            <span style="font-size:0.62rem; color:var(--pip-dim);">MHz</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button class="codec-tune-btn" onclick="tuneCodecFreq(-1)" title="Frecuencia anterior">◄</button>
+            <span style="font-size:0.6rem; color:var(--pip-dim);">MEMORY</span>
+            <button class="codec-tune-btn" onclick="tuneCodecFreq(1)" title="Siguiente frecuencia">►</button>
+          </div>
+        </div>
+        <div class="codec-signal-bars" title="CODEC Signal">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div id="codecQuoteLine" class="codec-subtitle-line">"Snake, mantén el control horario sincronizado."</div>
       </div>
-      <div class="codec-mem-tag">
-        <span>MEMORY</span>
-        <strong>TUNE ◄ ►</strong>
+
+      <!-- Right Portrait: Solid Snake with Bandana -->
+      <div class="codec-portrait-card" title="Solid Snake">
+        <svg viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M16 54 C17 41, 24 37, 32 37 C40 37, 47 41, 48 54" fill="rgba(54,245,165,0.12)"/>
+          <path d="M22 25 C22 15, 42 15, 42 25 C42 33, 37 37, 32 37 C27 37, 22 33, 22 25 Z" fill="rgba(54,245,165,0.14)"/>
+          <!-- Iconic Bandana & Flowing Tails -->
+          <rect x="21" y="18" width="22" height="4.5" fill="currentColor" opacity="0.85"/>
+          <path d="M43 19 L53 15 L51 18 L55 21 L43 22 Z" fill="currentColor" opacity="0.75"/>
+          <line x1="26" y1="26" x2="30" y2="25.5" stroke-width="2"/>
+          <line x1="34" y1="25.5" x2="38" y2="26" stroke-width="2"/>
+          <line x1="28" y1="32" x2="36" y2="32" stroke-width="1.6"/>
+        </svg>
+        <div class="codec-portrait-label">SOLID SNAKE</div>
       </div>
     </div>
 
@@ -1926,8 +2114,11 @@
 
           <!-- Master LCD Display -->
           <div class="status-card">
+            <div class="soliton-radar" title="Soliton Radar">
+              <span class="soliton-tag">RADAR</span>
+            </div>
             <button class="btn-refresh" title="Actualizar" onclick="checkStatus()">🔄</button>
-            <div class="status-label">Registro Actual Portal</div>
+            <div id="statusCardLabel" class="status-label">Registro Actual Portal</div>
             <div id="statusVal" class="status-value">CONSULTANDO</div>
             <div id="statusTime" class="status-time">--:--</div>
           </div>
@@ -2136,7 +2327,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.3.2</div>
+      <div id="footerOsLabel">ROBCO OS v1.3.3</div>
     </div>
   </div>
 
@@ -2271,6 +2462,29 @@
       }
     }
 
+    const CODEC_CONTACTS = [
+      { freq: '140.85', name: 'COLONEL', quote: '"Snake, mantén el control horario sincronizado."' },
+      { freq: '141.12', name: 'OTACON', quote: '"He encriptado tus fichajes con el sistema CODEC."' },
+      { freq: '140.15', name: 'MERYL', quote: '"No olvides fichar la salida antes de evacuar."' },
+      { freq: '140.96', name: 'MEI LING', quote: '"La disciplina horaria es la clave del éxito, Snake."' },
+      { freq: '141.80', name: 'MASTER', quote: '"Usa la caja de cartón si viene el supervisor."' }
+    ];
+    let codecContactIdx = 0;
+
+    function tuneCodecFreq(delta) {
+      codecContactIdx = (codecContactIdx + delta + CODEC_CONTACTS.length) % CODEC_CONTACTS.length;
+      const c = CODEC_CONTACTS[codecContactIdx];
+      const fEl = document.getElementById('codecFreqDisplay');
+      const nEl = document.getElementById('codecCallerName');
+      const qEl = document.getElementById('codecQuoteLine');
+      const s3 = document.getElementById('footerStat3');
+      if (fEl) fEl.textContent = c.freq;
+      if (nEl) nEl.textContent = c.name;
+      if (qEl) qEl.textContent = c.quote;
+      if (s3 && currentUiSkin === 'codec') s3.textContent = `FREQ ${c.freq}`;
+      if (typeof playPipSound === 'function') playPipSound('tab', 0.45);
+    }
+
     function applyUiSkin(skinName, persist = true) {
       if (!['pipboy', 'codec'].includes(skinName)) skinName = 'pipboy';
       currentUiSkin = skinName;
@@ -2282,6 +2496,7 @@
 
       const titleEl = document.getElementById('headerMainTitle');
       const subEl = document.getElementById('headerSubTitle');
+      const statusLabelEl = document.getElementById('statusCardLabel');
       const s1 = document.getElementById('footerStat1');
       const s2 = document.getElementById('footerStat2');
       const s3 = document.getElementById('footerStat3');
@@ -2289,23 +2504,26 @@
       const osEl = document.getElementById('footerOsLabel');
 
       if (skinName === 'codec') {
-        document.title = 'CODEC 140.85 // Control Horario';
-        if (titleEl) titleEl.textContent = '📡 CODEC // 140.85 MHz';
+        const curC = CODEC_CONTACTS[codecContactIdx];
+        document.title = `CODEC ${curC.freq} // Control Horario`;
+        if (titleEl) titleEl.textContent = `📡 CODEC // ${curC.freq} MHz`;
         if (subEl) subEl.textContent = 'TACTICAL ESPIONAGE ACTION // FOXHOUND COMM-LINK';
-        if (s1) s1.textContent = 'SIG 100%';
-        if (s2) s2.textContent = 'FREQ 140.85';
-        if (s3) s3.textContent = 'ENC AES-256';
-        if (s4) s4.textContent = 'BATT 98%';
-        if (osEl) osEl.textContent = 'CODEC OS v1.3.2';
+        if (statusLabelEl) statusLabelEl.textContent = 'SOLITON STATUS // PORTAL';
+        if (s1) s1.textContent = 'LIFE 100%';
+        if (s2) s2.textContent = 'O2 100%';
+        if (s3) s3.textContent = `FREQ ${curC.freq}`;
+        if (s4) s4.textContent = 'CAMO 95%';
+        if (osEl) osEl.textContent = 'FOXHOUND OS v1.3.3';
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
         if (titleEl) titleEl.textContent = '☢ PIP-BOY 3000 // CONTROL HORARIO';
         if (subEl) subEl.textContent = 'ROBCO INDUSTRIES (TM) TERMLINK // VAULT-TEC SEC-04';
+        if (statusLabelEl) statusLabelEl.textContent = 'Registro Actual Portal';
         if (s1) s1.textContent = 'CND 100%';
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.3.2';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.3.3';
       }
 
       applyPipTheme(currentPipTheme, false);
@@ -2515,31 +2733,47 @@
       </g>
     </svg>`;
 
-    const SNAKE_BOX_SVG = `
+    const SNAKE_SNEAK_SVG = `
     <svg viewBox="0 0 54 60" width="44" height="48" fill="currentColor">
-      <!-- Cardboard Box (The Orange) -->
-      <rect x="8" y="16" width="36" height="28" rx="1.5" fill="rgba(4,24,20,0.9)" stroke="currentColor" stroke-width="2.2"/>
-      <line x1="8" y1="24" x2="44" y2="24" stroke="currentColor" stroke-width="1.4"/>
-      <line x1="26" y1="16" x2="26" y2="24" stroke="currentColor" stroke-width="1.4"/>
-      <!-- Peeking Bandana Eyes -->
-      <rect x="28" y="29" width="12" height="5" fill="currentColor" opacity="0.22"/>
-      <circle cx="32" cy="31.5" r="1.4" fill="currentColor"/>
-      <circle cx="37" cy="31.5" r="1.4" fill="currentColor"/>
+      <!-- Solid Snake Bandana & Flowing Tails -->
+      <path d="M18 14 L32 14 L32 18 L18 18 Z" fill="currentColor"/>
+      <path d="M18 15 L6 12 L9 16 L5 19 L18 18 Z" fill="currentColor" opacity="0.85"/>
+      <!-- Head & Mullet Hair -->
+      <circle cx="25" cy="20" r="6" fill="transparent" stroke="currentColor" stroke-width="2"/>
+      <circle cx="28" cy="19" r="1.3" fill="currentColor"/>
+      <!-- Sneaking Suit Torso (Crouched) -->
+      <path d="M19 26 L32 27 L33 40 L18 40 Z" fill="currentColor"/>
+      <path d="M21 31 L31 31" stroke="var(--pip-dark)" stroke-width="2"/>
+      <!-- Tactical Suppressed Socom Pistol -->
+      <path d="M31 30 L45 30 L45 33 L36 33 L35 36 L31 35 Z" fill="currentColor"/>
       <!-- Sneaking Boots -->
-      <rect class="vb-leg-l" x="15" y="44" width="7" height="10" rx="1.5" fill="currentColor"/>
-      <rect class="vb-leg-r" x="30" y="44" width="7" height="10" rx="1.5" fill="currentColor"/>
+      <rect class="vb-leg-l" x="18" y="40" width="6" height="13" rx="1.5" fill="currentColor"/>
+      <rect class="vb-leg-r" x="27" y="40" width="6" height="13" rx="1.5" fill="currentColor"/>
+    </svg>`;
+
+    const SNAKE_BOX_HIDDEN_SVG = `
+    <svg viewBox="0 0 54 60" width="46" height="48" fill="currentColor" class="snake-hiding-box">
+      <!-- Classic MGS Cardboard Box Sitting Flush on Ground -->
+      <rect x="6" y="20" width="42" height="33" rx="1.5" fill="rgba(4,24,20,0.96)" stroke="currentColor" stroke-width="2.3"/>
+      <line x1="6" y1="29" x2="48" y2="29" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="27" y1="20" x2="27" y2="29" stroke="currentColor" stroke-width="1.5"/>
+      <text x="27" y="44" text-anchor="middle" font-size="8.5" font-weight="bold" fill="currentColor" font-family="monospace">THE</text>
+      <text x="27" y="51" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" font-family="monospace">ORANGE</text>
     </svg>`;
 
     const GUARD_SVG = `
-    <svg viewBox="0 0 36 32" width="32" height="28" fill="currentColor">
+    <svg viewBox="0 0 60 36" width="54" height="32" fill="currentColor">
+      <!-- Soliton Vision Cone in front of guard -->
+      <polygon points="18,12 0,2 0,24" fill="currentColor" opacity="0.2"/>
       <!-- Genome Soldier Helmet & Visor -->
-      <circle cx="18" cy="8" r="5" fill="currentColor"/>
-      <rect x="13" y="7" width="8" height="2.2" fill="var(--pip-dark)"/>
-      <!-- Tactical Armor Torso -->
-      <path d="M12 14 L24 14 L25 24 L11 24 Z" fill="currentColor"/>
+      <circle cx="28" cy="9" r="5" fill="currentColor"/>
+      <rect x="23" y="8" width="7" height="2.2" fill="var(--pip-dark)"/>
+      <!-- Tactical Armor Torso & Rifle -->
+      <path d="M23 15 L33 15 L34 25 L22 25 Z" fill="currentColor"/>
+      <rect x="13" y="17" width="14" height="2.4" fill="currentColor"/>
       <!-- Legs -->
-      <line x1="15" y1="24" x2="13" y2="31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-      <line x1="21" y1="24" x2="23" y2="31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="25" y1="25" x2="23" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="31" y1="25" x2="33" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     </svg>`;
 
     function updateHuntUI() {
@@ -2634,7 +2868,7 @@
       huntLayer.innerHTML = '';
       vbElem = document.createElement('div');
       vbElem.className = 'vb-runner vb-walking';
-      vbElem.innerHTML = currentUiSkin === 'codec' ? SNAKE_BOX_SVG : VAULT_BOY_SVG;
+      vbElem.innerHTML = currentUiSkin === 'codec' ? SNAKE_SNEAK_SVG : VAULT_BOY_SVG;
       vbElem.style.left = `${vbX}px`;
       vbElem.style.transform = `scaleX(${vbDirection})`;
       huntLayer.appendChild(vbElem);
@@ -2716,6 +2950,82 @@
     function engageRoach() {
       const huntLayer = document.getElementById('pipboyHuntLayer');
       if (!activeRoach || vbState !== 'patrol' || !huntLayer) return;
+
+      // METAL GEAR SOLID: Solid Snake hides inside his Cardboard Box while the Guard investigates!
+      if (currentUiSkin === 'codec') {
+        vbState = 'hiding';
+        vbElem.classList.remove('vb-walking');
+        vbElem.innerHTML = SNAKE_BOX_HIDDEN_SVG;
+        vbElem.style.transform = 'scaleX(1)';
+        playPipSound('click', 0.35);
+
+        const guardEl = activeRoach.el;
+        const guardStartX = activeRoach.x;
+        const approachDir = guardStartX > vbX ? -1 : 1;
+        // Guard SVG faces left by default (vision cone on left), so scaleX(1) faces left, scaleX(-1) faces right
+        guardEl.style.transform = `scaleX(${approachDir === -1 ? 1 : -1})`;
+
+        let gx = guardStartX;
+        const stopX = vbX + (approachDir === -1 ? 48 : -48);
+        let phase = 'approach'; // 'approach' -> 'inspect' -> 'leave'
+        let inspectTicks = 0;
+        let qMark = null;
+
+        const guardWalk = setInterval(() => {
+          if (!vatsHuntEnabled || currentUiSkin !== 'codec' || !guardEl.isConnected) {
+            clearInterval(guardWalk);
+            if (qMark) qMark.remove();
+            return;
+          }
+          if (phase === 'approach') {
+            gx += approachDir * 1.9;
+            guardEl.style.left = `${gx}px`;
+            if ((approachDir === -1 && gx <= stopX) || (approachDir === 1 && gx >= stopX)) {
+              phase = 'inspect';
+              guardEl.classList.remove('roach-scuttle');
+              qMark = document.createElement('div');
+              qMark.className = 'mgs-question-pop';
+              qMark.textContent = '? "SOLO UNA CAJA..."';
+              qMark.style.left = `${Math.max(4, gx - 28)}px`;
+              huntLayer.appendChild(qMark);
+              playPipSound('hover', 0.45);
+            }
+          } else if (phase === 'inspect') {
+            inspectTicks++;
+            if (inspectTicks >= 42) {
+              if (qMark) { qMark.remove(); qMark = null; }
+              phase = 'leave';
+              guardEl.classList.add('roach-scuttle');
+              // Guard turns around and walks away
+              guardEl.style.transform = `scaleX(${approachDir === -1 ? -1 : 1})`;
+            }
+          } else if (phase === 'leave') {
+            gx -= approachDir * 2.1;
+            guardEl.style.left = `${gx}px`;
+            const layerW = huntLayer.offsetWidth || 400;
+            if (gx < -60 || gx > layerW + 20) {
+              clearInterval(guardWalk);
+              guardEl.remove();
+              // Snake pops back out of the Cardboard Box!
+              vbElem.innerHTML = SNAKE_SNEAK_SVG;
+              vbElem.style.transform = `scaleX(${vbDirection})`;
+              vbElem.classList.add('vb-walking');
+
+              const stealthOk = document.createElement('div');
+              stealthOk.className = 'xp-float';
+              stealthOk.textContent = 'STEALTH OK! 📦 CAMO 100%';
+              stealthOk.style.left = `${Math.max(8, vbX - 20)}px`;
+              huntLayer.appendChild(stealthOk);
+              setTimeout(() => stealthOk.remove(), 1300);
+
+              vbState = 'patrol';
+              activeRoach = null;
+            }
+          }
+        }, 28);
+        return;
+      }
+
       vbState = 'aiming';
       vbElem.classList.remove('vb-walking');
 
