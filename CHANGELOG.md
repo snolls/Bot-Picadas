@@ -4,6 +4,14 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.2] — 2026-12-02
+
+### 🐛 Correcciones Críticas (Hotfix)
+- **Persistencia de `portal_url` y `ui_skin` en `load_config()`**: Corregido fallo por el que la URL del portal guardada desde la pantalla de login no se cargaba de `horarios_config.json`, impidiendo abrir Edge SSO.
+- **Feedback Visible en Pantalla de Login**: Añadido indicador de estado/error directamente en la tarjeta de login y autocompletado automático del prefijo `https://`.
+
+---
+
 ## [v1.3.1] — 2026-12-02
 
 ### 🎨 Skins y Temáticas (Multi-Skin System)

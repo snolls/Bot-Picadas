@@ -1840,7 +1840,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.1</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.3.2</span>
       </div>
     </div>
 
@@ -1887,6 +1887,7 @@
           <label for="portalUrlInput" style="display:block; font-size:0.7rem; color:var(--text-label); margin-bottom:4px; text-transform:uppercase;">URL del Portal (HTTPS)</label>
           <input id="portalUrlInput" type="url" placeholder="https://portal.tu-empresa.com/usuario/bienvenida.aspx"
             style="width:100%; padding:8px 10px; background:var(--lcd-bg); border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-mono); font-size:0.78rem; border-radius:2px; outline:none;" />
+          <div id="loginStatusMsg" style="margin-top:8px; font-size:0.72rem; font-family:var(--font-mono); min-height:16px; color:var(--pip-amber); text-align:center;"></div>
         </div>
         <button id="btnMainLogin" class="btn-auth-main" onclick="toggleAuth()">
           <span>🔑 Iniciar Sesión SSO</span>
@@ -2135,7 +2136,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.3.1</div>
+      <div id="footerOsLabel">ROBCO OS v1.3.2</div>
     </div>
   </div>
 
@@ -2295,7 +2296,7 @@
         if (s2) s2.textContent = 'FREQ 140.85';
         if (s3) s3.textContent = 'ENC AES-256';
         if (s4) s4.textContent = 'BATT 98%';
-        if (osEl) osEl.textContent = 'CODEC OS v1.3.1';
+        if (osEl) osEl.textContent = 'CODEC OS v1.3.2';
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
         if (titleEl) titleEl.textContent = '☢ PIP-BOY 3000 // CONTROL HORARIO';
@@ -2304,7 +2305,7 @@
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.3.1';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.3.2';
       }
 
       applyPipTheme(currentPipTheme, false);
@@ -2920,22 +2921,42 @@
           log('Error al cerrar sesión.');
         }
       } else {
+        const loginMsg = document.getElementById('loginStatusMsg');
+        const setLoginMsg = (txt, isErr = false) => {
+          if (loginMsg) {
+            loginMsg.textContent = txt;
+            loginMsg.style.color = isErr ? '#ff4136' : 'var(--pip-green)';
+          }
+        };
         const portalInput = document.getElementById('portalUrlInput');
         if (portalInput) {
-          const enteredUrl = portalInput.value.trim();
-          if (enteredUrl && !enteredUrl.toLowerCase().startsWith('https://')) {
-            log('⚠️ La URL del portal debe comenzar por https://');
+          let enteredUrl = portalInput.value.trim();
+          if (!enteredUrl) {
+            setLoginMsg('⚠️ Introduce la URL HTTPS de tu portal para continuar.', true);
+            portalInput.focus();
             return;
           }
-          if (enteredUrl && enteredUrl !== (configState.portal_url || '')) {
-            await fetch('/api/config', {
+          if (!/^https?:\/\//i.test(enteredUrl)) {
+            enteredUrl = 'https://' + enteredUrl;
+            portalInput.value = enteredUrl;
+          }
+          if (!enteredUrl.toLowerCase().startsWith('https://')) {
+            setLoginMsg('⚠️ La URL del portal debe usar HTTPS (https://...).', true);
+            return;
+          }
+          if (enteredUrl !== (configState.portal_url || '')) {
+            setLoginMsg('Guardando URL del portal...');
+            const cfgRes = await fetch('/api/config', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ portal_url: enteredUrl })
             });
-            configState.portal_url = enteredUrl;
+            const cfgData = await cfgRes.json();
+            if (cfgData.config) configState = cfgData.config;
+            else configState.portal_url = enteredUrl;
           }
         }
+        setLoginMsg('⏳ Abriendo Microsoft Edge para iniciar sesión SSO...');
         log('Abriendo Edge para iniciar sesión SSO...');
         const btnAuth = document.getElementById('btnAuthAction');
         const btnMain = document.getElementById('btnMainLogin');
@@ -2945,14 +2966,18 @@
           const res = await fetch('/api/login');
           const data = await res.json();
           if (data.status === 'success') {
+            setLoginMsg('✅ Sesión iniciada con éxito.');
             log('✅ Sesión iniciada con éxito.');
             if (data.usuario) renderUserUI(data.usuario);
             if (data.ultimo_fichaje) updateStatusUI(data.ultimo_fichaje);
             if (data.fichajes_hoy) renderHistory(data.fichajes_hoy);
           } else {
-            log(`⚠️ ${data.message || 'Error en inicio de sesión'}`);
+            const msg = data.message || 'No se completó el inicio de sesión.';
+            setLoginMsg(`⚠️ ${msg}`, true);
+            log(`⚠️ ${msg}`);
           }
         } catch (e) {
+          setLoginMsg('❌ Error de conexión con el servidor local.', true);
           log('Error al iniciar sesión.');
         } finally {
           if (btnAuth) btnAuth.disabled = false;
