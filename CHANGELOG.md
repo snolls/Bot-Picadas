@@ -4,6 +4,13 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.9] — 2026-12-02
+
+### 🎨 Rediseño Total Diablo IV (100% Cobertura UI)
+- **Estética Unificada de Santuario**: Todos los componentes (banner de próximo registro, botones Entrada/Salida/Modalidad/Guardar, pestañas de días, inputs de hora, toggles, historial diario, calendario, lista de festivos, consola de log, modal y barras de desplazamiento) adoptan por completo el estilo forjado de hierro oscuro, carmesí y oro envejecido de Diablo IV con tipografía *Cinzel*.
+
+---
+
 ## [v1.3.8] — 2026-12-02
 
 ### 🐛 Correcciones y Mejoras Diablo IV
