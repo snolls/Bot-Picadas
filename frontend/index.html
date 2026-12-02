@@ -8,7 +8,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Share+Tech+Mono&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:wght@400;600;700&family=Share+Tech+Mono&display=swap');
 
     /* =========================================================================
        FALLOUT PIP-BOY 3000 / ROBCO INDUSTRIES TERMLINK DESIGN SYSTEM
@@ -242,9 +242,13 @@
       padding: 8px 12px;
       margin-bottom: 14px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
       box-shadow: 0 0 10px rgba(27, 248, 87, 0.2);
     }
 
@@ -253,6 +257,18 @@
       align-items: center;
       gap: 8px;
       font-size: 0.78rem;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .update-banner-info > div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .update-notes {
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .update-tag {
@@ -2466,6 +2482,128 @@
       background: linear-gradient(90deg, #7a1c12, #e6452e, #e8b44c) !important;
       box-shadow: 0 0 8px rgba(230, 69, 46, 0.65) !important;
     }
+    /* Authentic Diablo IV Bottom Action HUD (Replaces Pip-Boy Footer!) */
+    body[data-skin="diablo"] .pip-footer {
+      display: none !important;
+    }
+    .diablo-bottom-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background:
+        linear-gradient(180deg, rgba(28, 11, 9, 0.96) 0%, rgba(10, 4, 4, 0.99) 100%);
+      border: 1px solid #6b2b20;
+      border-top: 2px solid #c9964c;
+      box-shadow:
+        inset 0 2px 12px rgba(0, 0, 0, 0.9),
+        0 -4px 18px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+    body[data-skin="diablo"] .diablo-bottom-hud {
+      display: flex;
+    }
+    .diablo-xp-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .diablo-xp-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      color: #d4a662;
+      letter-spacing: 0.08em;
+    }
+    .diablo-xp-bar {
+      width: 100%;
+      height: 10px;
+      background: #0a0303;
+      border: 1px solid #8f6530;
+      box-shadow: inset 0 1px 4px #000;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      padding: 1px;
+    }
+    .diablo-xp-pip {
+      background: linear-gradient(180deg, #f2c97d 0%, #b57424 60%, #6b3b0c 100%);
+      box-shadow: 0 0 6px rgba(232, 180, 76, 0.55);
+    }
+    .diablo-xp-pip.empty {
+      background: rgba(55, 22, 16, 0.45);
+      box-shadow: none;
+    }
+    /* Diablo IV Typography & Login / Update Banner Overhaul (Zero Pip-Boy feel) */
+    body[data-skin="diablo"] {
+      font-family: 'EB Garamond', Georgia, serif !important;
+    }
+    body[data-skin="diablo"] .login-card {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(130, 22, 14, 0.35) 0%, rgba(14, 5, 5, 0.98) 70%) !important;
+      border: 1px solid #8f6530 !important;
+      border-top: 3px solid #d4a662 !important;
+      border-bottom: 3px solid #7d1e15 !important;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.9), 0 12px 32px rgba(0, 0, 0, 0.85) !important;
+    }
+    body[data-skin="diablo"] .login-badge-icon {
+      border-radius: 50% !important;
+      border: 2px solid #c9964c !important;
+      background: radial-gradient(circle, #3d100c 0%, #120404 100%) !important;
+      box-shadow: 0 0 22px rgba(200, 40, 22, 0.55), inset 0 0 12px rgba(0, 0, 0, 0.85) !important;
+    }
+    body[data-skin="diablo"] .login-title {
+      font-family: 'Cinzel', serif !important;
+      color: #f2d59e !important;
+      letter-spacing: 0.14em !important;
+      text-shadow: 0 0 12px rgba(210, 45, 25, 0.65) !important;
+    }
+    body[data-skin="diablo"] .login-desc {
+      font-family: 'EB Garamond', Georgia, serif !important;
+      font-size: 0.96rem !important;
+      color: #c9a882 !important;
+    }
+    body[data-skin="diablo"] .btn-auth-main {
+      background: linear-gradient(180deg, #8a1f14 0%, #4a0c08 100%) !important;
+      border: 1px solid #d4a662 !important;
+      color: #ffefc9 !important;
+      font-family: 'Cinzel', serif !important;
+      letter-spacing: 0.14em !important;
+      border-radius: 2px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.35), 0 0 18px rgba(200, 35, 20, 0.5) !important;
+    }
+    body[data-skin="diablo"] .btn-auth-main:hover {
+      background: linear-gradient(180deg, #ad2819 0%, #61110b 100%) !important;
+      box-shadow: 0 0 24px rgba(235, 60, 30, 0.7) !important;
+    }
+    body[data-skin="diablo"] .update-banner {
+      background: linear-gradient(90deg, rgba(60, 14, 10, 0.95) 0%, rgba(18, 6, 6, 0.98) 100%) !important;
+      border: 1px solid #8f6530 !important;
+      border-left: 4px solid #d4a662 !important;
+    }
+    body[data-skin="diablo"] .update-tag {
+      background: #8a1f14 !important;
+      color: #ffebc4 !important;
+      border: 1px solid #d4a662 !important;
+      font-family: 'Cinzel', serif !important;
+    }
+    body[data-skin="diablo"] .btn-update-apply {
+      background: linear-gradient(180deg, #9c2416 0%, #520e08 100%) !important;
+      border: 1px solid #d4a662 !important;
+      color: #ffefc9 !important;
+      font-family: 'Cinzel', serif !important;
+      flex-shrink: 0;
+    }
     body[data-skin="diablo"] .pip-footer {
       border-top: 1px solid #6b2b20;
       font-family: 'Cinzel', serif;
@@ -2517,7 +2655,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.0</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.1</span>
       </div>
     </div>
 
@@ -2575,12 +2713,8 @@
       </div>
     </div>
 
-    <!-- Diablo IV Sanctuary HUD Bar (Life/Resource Orbs, Class & World Tier Switcher + Skill Action Bar) -->
-    <div id="diabloHudBar" class="diablo-hud-bar">
-      <div class="diablo-orb diablo-orb-life" title="Vida — Santuario">
-        <span>LIFE</span>
-        <div class="diablo-orb-val">100%</div>
-      </div>
+    <!-- Diablo IV Sanctuary Top Crest Bar (Compact, zero overflow; Orbs moved to authentic bottom HUD) -->
+    <div id="diabloHudBar" class="diablo-hud-bar" style="justify-content:center; padding:8px 12px;">
       <div class="diablo-center-crest">
         <div class="diablo-region-row">
           <svg viewBox="0 0 32 24" width="22" height="16" fill="none" stroke="#e6c280" stroke-width="1.6" style="filter:drop-shadow(0 0 5px #e63b2e);">
@@ -2592,10 +2726,6 @@
           <button id="diabloTierBtn" class="diablo-tier-btn" onclick="cycleWorldTier()" title="Cambiar Nivel de Mundo">WT IV: TORMENT</button>
         </div>
         <div id="diabloLoreLine" class="diablo-lore-line">"By three they come... Mantén tus fichajes bajo control."</div>
-      </div>
-      <div id="diabloResourceOrb" class="diablo-orb diablo-orb-fury" title="Recurso de Clase">
-        <span id="diabloResourceName">FURY</span>
-        <div class="diablo-orb-val">100</div>
       </div>
     </div>
 
@@ -2877,13 +3007,38 @@
     <!-- Pip-Boy Radroach Hunt Runway (Inside Container, Directly Above Footer) -->
     <div id="pipboyHuntLayer" class="pipboy-hunt-layer" aria-hidden="true"></div>
 
-    <!-- Status Gauge Footer -->
+    <!-- Status Gauge Footer (Pip-Boy & MGS CODEC) -->
     <div class="pip-footer">
       <div><span id="footerStat1">CND 100%</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.4.0</div>
+      <div id="footerOsLabel">ROBCO OS v1.4.1</div>
+    </div>
+
+    <!-- Authentic Diablo IV Bottom Action HUD (Life Globe + 10-Pip Paragon XP Bar + Resource Globe) -->
+    <div id="diabloBottomHud" class="diablo-bottom-hud">
+      <div class="diablo-orb diablo-orb-life" title="Vida — Santuario">
+        <span>LIFE</span>
+        <div class="diablo-orb-val">100%</div>
+      </div>
+      <div class="diablo-xp-center">
+        <div class="diablo-xp-meta">
+          <span>LVL 100 · PARAGON 240</span>
+          <span id="diabloBottomTier">WT IV: TORMENT</span>
+          <span>SANCTUARY v1.4.1</span>
+        </div>
+        <div class="diablo-xp-bar" title="Experiencia de Santuario">
+          <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
+          <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
+          <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip empty"></div>
+          <div class="diablo-xp-pip empty"></div>
+        </div>
+      </div>
+      <div id="diabloResourceOrb" class="diablo-orb diablo-orb-fury" title="Recurso de Clase">
+        <span id="diabloResourceName">FURY</span>
+        <div class="diablo-orb-val">100</div>
+      </div>
     </div>
   </div>
 
@@ -3103,9 +3258,11 @@
       diabloTierIdx = (diabloTierIdx + 1) % DIABLO_WORLD_TIERS.length;
       const t = DIABLO_WORLD_TIERS[diabloTierIdx];
       const btn = document.getElementById('diabloTierBtn');
+      const bottomTier = document.getElementById('diabloBottomTier');
       const lore = document.getElementById('diabloLoreLine');
       const s3 = document.getElementById('footerStat3');
       if (btn) btn.textContent = t.label;
+      if (bottomTier) bottomTier.textContent = t.label;
       if (lore) lore.textContent = t.quote;
       if (s3 && currentUiSkin === 'diablo') s3.textContent = t.code;
       if (typeof playPipSound === 'function') playPipSound('action', 0.45);
@@ -3199,7 +3356,7 @@
         if (s2) s2.textContent = 'O2 100%';
         if (s3) s3.textContent = `FREQ ${curC.freq}`;
         if (s4) s4.textContent = 'CAMO 95%';
-        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.0';
+        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.1';
       } else if (skinName === 'diablo') {
         const curT = DIABLO_WORLD_TIERS[diabloTierIdx];
         document.title = 'Diablo IV // Control Horario Santuario';
@@ -3210,7 +3367,7 @@
         if (s2) s2.textContent = `${DIABLO_CLASSES[diabloClassIdx].res} 100/100`;
         if (s3) s3.textContent = curT.code;
         if (s4) s4.textContent = 'PARAGON 240';
-        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.0';
+        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.1';
         applyDiabloClassUI();
       } else {
         document.title = 'Control Horario - Pip-Boy 3000';
@@ -3221,7 +3378,7 @@
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.4.0';
+        if (osEl) osEl.textContent = 'ROBCO OS v1.4.1';
       }
 
       applyPipTheme(currentPipTheme, false);

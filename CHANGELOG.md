@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.1] — 2026-12-02
+
+### 🎨 Rediseño Auténtico Diablo IV (Estilo Juego Real) + Fix Desbordamiento
+- **HUD Inferior Auténtico de Diablo IV**: Sustituido el pie de página tipo Pip-Boy por los **Orbes de Vida y Recurso** en la parte inferior flanqueando una **barra de Experiencia/Paragon de 10 segmentos dorados**, igual que en el juego real.
+- **Tipografía y Pantalla de Login Gótica**: Tipografía serif *Cinzel* + *EB Garamond* en toda la interfaz Diablo IV y tarjeta de login estilo Puerta de Santuario.
+- **Fix Desbordamiento en Banner de Actualización**: Corregido el desbordamiento del botón `ACTUALIZAR` en pantallas estrechas (login) con ajuste flexible (`flex-wrap` + `overflow-wrap`).
+
+---
+
 ## [v1.4.0] — 2026-12-02
 
 ### 🎨 Ajuste UX Diablo IV
