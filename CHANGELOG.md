@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.8] — 2026-12-02
+
+### 🐛 Correcciones y Mejoras Diablo IV
+- **Correspondencia Exacta de Colores**: Corregido el mapeo de los 5 puntos de color en la skin Diablo IV (punto rojo → Carmesí de Lilith, punto verde → Veneno/Blight, etc.).
+- **Selector de Clase Funcional**: Cambiar de clase (`BARBARIAN`, `NECROMANCER`, `SORCERER`, `ROGUE`, `DRUID`) ahora cambia el personaje animado en la pista inferior, su habilidad de ataque y el orbe de recurso, persistiendo en `localStorage`.
+- **Barra de 6 Habilidades con Acciones Reales**: `[1]` Consultar estado, `[2]` Invocar Goblin del Tesoro, `[3]` Alternar Auto-fichaje, `[4]` Cambiar paleta de color, `[Q]` Guardar configuración semanal y `[T]` Buscar actualizaciones.
+
+---
+
 ## [v1.3.7] — 2026-12-02
 
 ### 🐛 Correcciones y Mejoras
