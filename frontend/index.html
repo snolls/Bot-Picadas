@@ -2656,7 +2656,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.2</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.4.3</span>
       </div>
     </div>
 
@@ -2695,7 +2695,7 @@
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
-        <div id="codecQuoteLine" class="codec-subtitle-line">"Snake, mantén el control horario sincronizado."</div>
+        <div id="codecQuoteLine" class="codec-subtitle-line">"Snake, enlace CODEC estabilizado en frecuencia segura."</div>
       </div>
 
       <!-- Right Portrait: Solid Snake with Bandana -->
@@ -2726,7 +2726,7 @@
           <button id="diabloClassBtn" class="diablo-tier-btn" onclick="cycleDiabloClass()" title="Cambiar Clase">⚔️ BARBARIAN</button>
           <button id="diabloTierBtn" class="diablo-tier-btn" onclick="cycleWorldTier()" title="Cambiar Nivel de Mundo">WT IV: TORMENT</button>
         </div>
-        <div id="diabloLoreLine" class="diablo-lore-line">"By three they come... Mantén tus fichajes bajo control."</div>
+        <div id="diabloLoreLine" class="diablo-lore-line">"By three they come... Las puertas de Santuario aguardan."</div>
       </div>
     </div>
 
@@ -2748,8 +2748,8 @@
         <div class="login-badge-icon">
           <img src="robot.png" alt="Bot Logo">
         </div>
-        <div class="login-title">Control de Presencia</div>
-        <div class="login-desc">Terminal desconectado. Configura la URL HTTPS de tu portal y autentica vía Microsoft Edge
+        <div class="login-title">Enlace de Sistema</div>
+        <div class="login-desc">Terminal desconectado. Configura la URL HTTPS de conexión y autentica vía Microsoft Edge
           SSO.</div>
         <div style="width:100%; margin: 12px 0; text-align:left;">
           <label for="portalUrlInput" style="display:block; font-size:0.7rem; color:var(--text-label); margin-bottom:4px; text-transform:uppercase;">URL del Portal (HTTPS)</label>
@@ -2810,23 +2810,23 @@
             <div id="statusTime" class="status-time">--:--</div>
           </div>
 
-          <!-- Selector de Modo de Presencia -->
+          <!-- Selector de Modo -->
           <div class="config-group">
-            <label class="config-label">Modalidad de Presencia</label>
+            <label id="modeSectionLabel" class="config-label">Sector de Operación</label>
             <div class="type-options">
-              <button class="type-btn active" onclick="setType('Cliente', this)">Cliente</button>
-              <button class="type-btn" onclick="setType('Teletrabajo', this)">Teletrabajo</button>
-              <button class="type-btn" onclick="setType('Oficina', this)">Oficina</button>
+              <button id="btnModeCliente" class="type-btn active" onclick="setType('Cliente', this)">Yermo</button>
+              <button id="btnModeTeletrabajo" class="type-btn" onclick="setType('Teletrabajo', this)">Refugio</button>
+              <button id="btnModeOficina" class="type-btn" onclick="setType('Oficina', this)">Base</button>
             </div>
           </div>
 
           <!-- Botones Mecánicos Grandes -->
           <div class="actions-grid">
             <button id="btnEntrada" class="btn btn-entrada" onclick="pedirSalidaYFichar()">
-              <span>📥 ENTRADA</span>
+              <span id="btnEntradaLabel">▶ INICIAR</span>
             </button>
             <button id="btnSalida" class="btn btn-salida" onclick="picar('salida')">
-              <span>📤 SALIDA</span>
+              <span id="btnSalidaLabel">■ DETENER</span>
             </button>
           </div>
 
@@ -2834,7 +2834,7 @@
           <div class="schedule-section" id="scheduleSection">
             <div class="schedule-header">
               <div class="schedule-title">
-                <span>⚙️ Planificador Semanal</span>
+                <span id="schedSectionTitle">⚙️ Temporizador Refugio</span>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
                 <span
@@ -2934,23 +2934,23 @@
           <div class="history-card">
             <div class="history-header">
               <div class="history-title">
-                <span>📋 Registro Diario</span>
+                <span id="historySectionTitle">📋 Diario del Yermo</span>
               </div>
               <span id="historyCount"
-                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">0 picadas</span>
+                style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved);">0 reg.</span>
             </div>
             <div id="historyList" class="history-list">
               <div
                 style="font-size:0.72rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:10px;">
-                Cargando registro...</div>
+                Cargando diario...</div>
             </div>
           </div>
 
-          <!-- Módulo de Días Festivos y Excepciones con Calendario -->
+          <!-- Módulo de Días de Pausa con Calendario -->
           <div class="schedule-section" id="holidaysSection">
             <div class="schedule-header">
               <div class="schedule-title">
-                <span>🏖️ Excepciones y Festivos</span>
+                <span id="holidaysSectionTitle">⏸️ Días de Pausa</span>
               </div>
               <span id="holidaysCount"
                 style="font-size:0.68rem; color:var(--text-label); font-family:var(--font-engraved); font-weight:700;">0 excepciones</span>
@@ -3001,7 +3001,7 @@
             </div>
           </div>
 
-          <div id="logBox" class="log-box">LISTO PARA REGISTRO HORARIO.</div>
+          <div id="logBox" class="log-box">SISTEMA LISTO.</div>
         </div>
       </div>
     </div>
@@ -3014,7 +3014,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.4.2</div>
+      <div id="footerOsLabel">ROBCO OS v1.4.3</div>
     </div>
 
     <!-- Authentic Diablo IV Bottom Action HUD (Life Globe + 10-Pip Paragon XP Bar + Resource Globe) -->
@@ -3027,7 +3027,7 @@
         <div class="diablo-xp-meta">
           <span>LVL 100 · PARAGON 240</span>
           <span id="diabloBottomTier">WT IV: TORMENT</span>
-          <span>SANCTUARY v1.4.2</span>
+          <span>SANCTUARY v1.4.3</span>
         </div>
         <div class="diablo-xp-bar" title="Experiencia de Santuario">
           <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
@@ -3177,20 +3177,99 @@
       }
     };
 
+    const SKIN_VOCAB = {
+      pipboy: {
+        docTitle: 'Pip-Boy 3000',
+        headerTitle: '☢ PIP-BOY 3000 // SISTEMA',
+        subTitle: 'ROBCO INDUSTRIES (TM) TERMLINK // VAULT-TEC SEC-04',
+        statusLabel: 'ESTADO DEL REFUGIO',
+        statusIn: 'EN MISIÓN',
+        statusOut: 'EN REFUGIO',
+        tagIn: 'INICIO',
+        tagOut: 'PAUSA',
+        modeLabel: 'Sector de Operación',
+        modes: { Cliente: 'Yermo', Teletrabajo: 'Refugio', Oficina: 'Base' },
+        btnIn: '▶ INICIAR',
+        btnOut: '■ DETENER',
+        schedTitle: '⚙️ Temporizador Refugio',
+        histTitle: '📋 Diario del Yermo',
+        histUnit: 'reg.',
+        histEmpty: 'SIN REGISTROS HOY',
+        holTitle: '⏸️ Días de Pausa',
+        nextPrefix: '⏰ PRÓX. EVENTO REFUGIO',
+        pauseTitle: '⏸️ TEMPORIZADOR EN PAUSA',
+        pauseDetail: 'Eventos automáticos suspendidos',
+        logInit: 'TERMINAL ROBCO LISTO.',
+        osLabel: 'ROBCO OS v1.4.3'
+      },
+      codec: {
+        docTitle: 'CODEC 140.85',
+        headerTitle: '📡 CODEC // 140.85 MHz',
+        subTitle: 'TACTICAL ESPIONAGE ACTION // FOXHOUND COMM-LINK',
+        statusLabel: 'ESTADO SOLITON // ENLACE',
+        statusIn: 'EN MISIÓN',
+        statusOut: 'EN BASE',
+        tagIn: 'DESPLIEGUE',
+        tagOut: 'EXTRACCIÓN',
+        modeLabel: 'Modo de Despliegue',
+        modes: { Cliente: 'Campo', Teletrabajo: 'Sigilo', Oficina: 'Cuartel' },
+        btnIn: '▶ DESPLEGAR',
+        btnOut: '■ EXTRAER',
+        schedTitle: '⚙️ Cronograma Misión',
+        histTitle: '📋 Historial Señal',
+        histUnit: 'reg.',
+        histEmpty: 'SIN SEÑALES HOY',
+        holTitle: '⏸️ Días sin Señal',
+        nextPrefix: '⏰ PRÓX. SEÑAL CODEC',
+        pauseTitle: '⏸️ ENLACE EN ESPERA',
+        pauseDetail: 'Sincronización automática pausada',
+        logInit: 'ENLACE CODEC LISTO.',
+        osLabel: 'FOXHOUND OS v1.4.3'
+      },
+      diablo: {
+        docTitle: 'Santuario IV',
+        headerTitle: '🔥 DIABLO IV // SANTUARIO',
+        subTitle: 'SANCTUARY // DAUGHTER OF HATRED',
+        statusLabel: 'ALTAR DE LILITH // ESTADO',
+        statusIn: 'EN MAZMORRA',
+        statusOut: 'EN CIUDAD',
+        tagIn: 'ENTRAR',
+        tagOut: 'PORTAL',
+        modeLabel: 'Zona de Santuario',
+        modes: { Cliente: 'Mazmorra', Teletrabajo: 'Campamento', Oficina: 'Ciudad' },
+        btnIn: '⚔️ ENTRAR',
+        btnOut: '🌀 PORTAL',
+        schedTitle: '⚙️ Eventos de Mundo',
+        histTitle: '📋 Crónica',
+        histUnit: 'eventos',
+        histEmpty: 'SIN EVENTOS HOY',
+        holTitle: '⏸️ Días de Tregua',
+        nextPrefix: '⏰ PRÓX. MAREA INFERNAL',
+        pauseTitle: '⏸️ EVENTOS EN PAUSA',
+        pauseDetail: 'Temporizadores de Santuario pausados',
+        logInit: 'TOMO DE SANTUARIO LISTO.',
+        osLabel: 'SANCTUARY OS v1.4.3'
+      }
+    };
+
+    function getSkinVocab() {
+      return SKIN_VOCAB[currentUiSkin] || SKIN_VOCAB.pipboy;
+    }
+
     const DIABLO_WORLD_TIERS = [
-      { code: 'WT I', label: 'WT I: ADVENTURER', quote: '"Santuario aguarda. Registra tu entrada con honor."' },
-      { code: 'WT II', label: 'WT II: VETERAN', quote: '"Las sombras crecen, pero tu jornada está bajo control."' },
-      { code: 'WT III', label: 'WT III: NIGHTMARE', quote: '"El portal arde. Ningún fichaje escapará al destino."' },
-      { code: 'WT IV', label: 'WT IV: TORMENT', quote: '"By three they come... Mantén tus fichajes bajo control."' }
+      { code: 'WT I', label: 'WT I: ADVENTURER', quote: '"Santuario aguarda. Explora con honor."' },
+      { code: 'WT II', label: 'WT II: VETERAN', quote: '"Las sombras crecen sobre las Cimas Fracturadas."' },
+      { code: 'WT III', label: 'WT III: NIGHTMARE', quote: '"La Marea Infernal arde en el horizonte."' },
+      { code: 'WT IV', label: 'WT IV: TORMENT', quote: '"By three they come... Las puertas de Santuario aguardan."' }
     ];
     let diabloTierIdx = 3;
 
     const DIABLO_CLASSES = [
-      { id: 'barb', label: '⚔️ BARBARIAN', res: 'FURY', skillName: '⚔️ WHIRLWIND!', bg: 'radial-gradient(circle at 35% 28%, #ffd066 0%, #c9580e 52%, #4a1602 100%)', quote: '"La furia del Bárbaro protege tu jornada laboral."' },
-      { id: 'necro', label: '💀 NECROMANCER', res: 'ESSENCE', skillName: '💀 BONE SPEAR!', bg: 'radial-gradient(circle at 35% 28%, #9cf5e6 0%, #1a8a78 52%, #062b26 100%)', quote: '"Incluso los muertos fichan puntuales en Santuario."' },
-      { id: 'sorc', label: '❄️ SORCERER', res: 'MANA', skillName: '❄️ FROST NOVA!', bg: 'radial-gradient(circle at 35% 28%, #8cd9ff 0%, #1562b8 52%, #051c40 100%)', quote: '"El poder arcano sincroniza tu portal al instante."' },
-      { id: 'rogue', label: '🗡️ ROGUE', res: 'ENERGY', skillName: '🗡️ TWISTING BLADES!', bg: 'radial-gradient(circle at 35% 28%, #ffe57f 0%, #b88a14 52%, #3d2a03 100%)', quote: '"Entrada sigilosa, salida letalmente puntual."' },
-      { id: 'druid', label: '🐺 DRUID', res: 'SPIRIT', skillName: '⚡ LIGHTNING STORM!', bg: 'radial-gradient(circle at 35% 28%, #a6ff7a 0%, #2a8a1e 52%, #0a2e06 100%)', quote: '"El equilibrio de la naturaleza dicta tus horarios."' }
+      { id: 'barb', label: '⚔️ BARBARIAN', res: 'FURY', skillName: '⚔️ WHIRLWIND!', bg: 'radial-gradient(circle at 35% 28%, #ffd066 0%, #c9580e 52%, #4a1602 100%)', quote: '"La furia del Bárbaro resuena en las Estepas."' },
+      { id: 'necro', label: '💀 NECROMANCER', res: 'ESSENCE', skillName: '💀 BONE SPEAR!', bg: 'radial-gradient(circle at 35% 28%, #9cf5e6 0%, #1a8a78 52%, #062b26 100%)', quote: '"El equilibrio entre la vida y la muerte prevalece."' },
+      { id: 'sorc', label: '❄️ SORCERER', res: 'MANA', skillName: '❄️ FROST NOVA!', bg: 'radial-gradient(circle at 35% 28%, #8cd9ff 0%, #1562b8 52%, #051c40 100%)', quote: '"El poder arcano ilumina las tierras heladas."' },
+      { id: 'rogue', label: '🗡️ ROGUE', res: 'ENERGY', skillName: '🗡️ TWISTING BLADES!', bg: 'radial-gradient(circle at 35% 28%, #ffe57f 0%, #b88a14 52%, #3d2a03 100%)', quote: '"Desde las sombras, ninguna presa escapa."' },
+      { id: 'druid', label: '🐺 DRUID', res: 'SPIRIT', skillName: '⚡ LIGHTNING STORM!', bg: 'radial-gradient(circle at 35% 28%, #a6ff7a 0%, #2a8a1e 52%, #0a2e06 100%)', quote: '"La tormenta de Scosglen despierta en tu interior."' }
     ];
     let diabloClassIdx = parseInt(localStorage.getItem('diablo_class_idx') || '0', 10) || 0;
     if (diabloClassIdx < 0 || diabloClassIdx >= DIABLO_CLASSES.length) diabloClassIdx = 0;
@@ -3317,11 +3396,11 @@
     }
 
     const CODEC_CONTACTS = [
-      { freq: '140.85', name: 'COLONEL', quote: '"Snake, mantén el control horario sincronizado."' },
-      { freq: '141.12', name: 'OTACON', quote: '"He encriptado tus fichajes con el sistema CODEC."' },
-      { freq: '140.15', name: 'MERYL', quote: '"No olvides fichar la salida antes de evacuar."' },
-      { freq: '140.96', name: 'MEI LING', quote: '"La disciplina horaria es la clave del éxito, Snake."' },
-      { freq: '141.80', name: 'MASTER', quote: '"Usa la caja de cartón si viene el supervisor."' }
+      { freq: '140.85', name: 'COLONEL', quote: '"Snake, enlace CODEC estabilizado en frecuencia segura."' },
+      { freq: '141.12', name: 'OTACON', quote: '"El sistema de camuflaje óptico está operativo."' },
+      { freq: '140.15', name: 'MERYL', quote: '"Recuerda revisar el radar Soliton antes de avanzar."' },
+      { freq: '140.96', name: 'MEI LING', quote: '"La paciencia y el sigilo son tu mejor arma, Snake."' },
+      { freq: '141.80', name: 'MASTER', quote: '"Usa la caja de cartón si patrullan los guardias."' }
     ];
     let codecContactIdx = 0;
 
@@ -3357,39 +3436,62 @@
       const s4 = document.getElementById('footerStat4');
       const osEl = document.getElementById('footerOsLabel');
 
+      const v = getSkinVocab();
+      document.title = v.docTitle;
+      if (titleEl) titleEl.textContent = v.headerTitle;
+      if (subEl) subEl.textContent = v.subTitle;
+      if (statusLabelEl) statusLabelEl.textContent = v.statusLabel;
+
+      const modeLbl = document.getElementById('modeSectionLabel');
+      const bC = document.getElementById('btnModeCliente');
+      const bT = document.getElementById('btnModeTeletrabajo');
+      const bO = document.getElementById('btnModeOficina');
+      const bIn = document.getElementById('btnEntradaLabel');
+      const bOut = document.getElementById('btnSalidaLabel');
+      const scT = document.getElementById('schedSectionTitle');
+      const hiT = document.getElementById('historySectionTitle');
+      const hoT = document.getElementById('holidaysSectionTitle');
+      if (modeLbl) modeLbl.textContent = v.modeLabel;
+      if (bC) bC.textContent = v.modes.Cliente;
+      if (bT) bT.textContent = v.modes.Teletrabajo;
+      if (bO) bO.textContent = v.modes.Oficina;
+      if (bIn) bIn.textContent = v.btnIn;
+      if (bOut) bOut.textContent = v.btnOut;
+      if (scT) scT.textContent = v.schedTitle;
+      if (hiT) hiT.textContent = v.histTitle;
+      if (hoT) hoT.textContent = v.holTitle;
+
       if (skinName === 'codec') {
         const curC = CODEC_CONTACTS[codecContactIdx];
-        document.title = `CODEC ${curC.freq} // Control Horario`;
-        if (titleEl) titleEl.textContent = `📡 CODEC // ${curC.freq} MHz`;
-        if (subEl) subEl.textContent = 'TACTICAL ESPIONAGE ACTION // FOXHOUND COMM-LINK';
-        if (statusLabelEl) statusLabelEl.textContent = 'SOLITON STATUS // PORTAL';
         if (s1) s1.textContent = 'LIFE 100%';
         if (s2) s2.textContent = 'O2 100%';
         if (s3) s3.textContent = `FREQ ${curC.freq}`;
         if (s4) s4.textContent = 'CAMO 95%';
-        if (osEl) osEl.textContent = 'FOXHOUND OS v1.4.2';
+        if (osEl) osEl.textContent = v.osLabel;
       } else if (skinName === 'diablo') {
         const curT = DIABLO_WORLD_TIERS[diabloTierIdx];
-        document.title = 'Diablo IV // Control Horario Santuario';
-        if (titleEl) titleEl.textContent = '🔥 DIABLO IV // CONTROL HORARIO';
-        if (subEl) subEl.textContent = 'SANCTUARY // DAUGHTER OF HATRED';
-        if (statusLabelEl) statusLabelEl.textContent = 'ALTAR DE LILITH // PORTAL';
         if (s1) s1.textContent = 'LIFE 100%';
         if (s2) s2.textContent = `${DIABLO_CLASSES[diabloClassIdx].res} 100/100`;
         if (s3) s3.textContent = curT.code;
         if (s4) s4.textContent = 'PARAGON 240';
-        if (osEl) osEl.textContent = 'SANCTUARY OS v1.4.2';
+        if (osEl) osEl.textContent = v.osLabel;
         applyDiabloClassUI();
       } else {
-        document.title = 'Control Horario - Pip-Boy 3000';
-        if (titleEl) titleEl.textContent = '☢ PIP-BOY 3000 // CONTROL HORARIO';
-        if (subEl) subEl.textContent = 'ROBCO INDUSTRIES (TM) TERMLINK // VAULT-TEC SEC-04';
-        if (statusLabelEl) statusLabelEl.textContent = 'Registro Actual Portal';
         if (s1) s1.textContent = 'CND 100%';
         if (s2) s2.textContent = 'HP 100/100';
         if (s3) s3.textContent = 'RADS 0';
         if (s4) s4.textContent = 'AP 90/90';
-        if (osEl) osEl.textContent = 'ROBCO OS v1.4.2';
+        if (osEl) osEl.textContent = v.osLabel;
+      }
+
+      if (typeof _lastStatusCache !== 'undefined' && _lastStatusCache) {
+        updateStatusUI(_lastStatusCache);
+      }
+      if (typeof _lastHistoryCache !== 'undefined' && _lastHistoryCache) {
+        renderHistory(_lastHistoryCache);
+      }
+      if (typeof configState !== 'undefined' && configState && typeof updateScheduleBanner === 'function') {
+        updateScheduleBanner(configState);
       }
 
       applyPipTheme(currentPipTheme, false);
@@ -4378,27 +4480,33 @@
       }
     }
 
+    let _lastStatusCache = null;
+    let _lastHistoryCache = null;
+
     function renderHistory(fichajes) {
+      _lastHistoryCache = fichajes;
+      const v = getSkinVocab();
       const container = document.getElementById('historyList');
       const countEl = document.getElementById('historyCount');
       if (!Array.isArray(fichajes) || fichajes.length === 0) {
-        container.innerHTML = '<div style="font-size:0.72rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:10px;">SIN PICADAS HOY</div>';
-        countEl.textContent = '0 picadas';
+        container.innerHTML = `<div style="font-size:0.72rem; color:var(--text-label); font-family:var(--font-engraved); text-align:center; padding:10px;">${v.histEmpty}</div>`;
+        countEl.textContent = `0 ${v.histUnit}`;
         return;
       }
 
-      countEl.textContent = `${fichajes.length} picadas`;
+      countEl.textContent = `${fichajes.length} ${v.histUnit}`;
       container.innerHTML = '';
       fichajes.forEach(f => {
         const isEntrada = f.tipo === 'entrada';
         const tagClass = isEntrada ? 'tag-entrada' : 'tag-salida';
         const icon = isEntrada ? '▲' : '▼';
+        const tagLabel = isEntrada ? v.tagIn : v.tagOut;
         const row = document.createElement('div');
         row.className = 'history-item';
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px;">
-            <span class="history-tag ${tagClass}">${icon} ${f.tipo.toUpperCase()}</span>
-            <span class="history-loc">${f.ubicacion || 'Cliente'}</span>
+            <span class="history-tag ${tagClass}">${icon} ${tagLabel}</span>
+            <span class="history-loc">${f.ubicacion || v.modes.Cliente}</span>
           </div>
           <span class="history-time">${f.hora}</span>
         `;
@@ -4409,15 +4517,18 @@
 
     function updateStatusUI(fichaje) {
       if (!fichaje) return;
+      _lastStatusCache = fichaje;
+      const v = getSkinVocab();
       const t = fichaje.tipo || 'ninguno';
       const h = fichaje.hora || '--:--';
       const el = document.getElementById('statusVal');
-      el.textContent = t.toUpperCase();
-      document.getElementById('statusTime').textContent = h ? `REGISTRO: ${h}` : 'SIN REGISTRO';
+      el.textContent = (t === 'entrada') ? v.statusIn : (t === 'salida' ? v.statusOut : 'EN ESPERA');
+      document.getElementById('statusTime').textContent = h ? `ÚLTIMO SYNC: ${h}` : 'SIN SEÑAL';
       el.style.color = (t === 'entrada') ? '#1bf857' : (t === 'salida' ? '#ff4136' : '#ffb834');
     }
 
     function updateScheduleBanner(cfg) {
+      const v = getSkinVocab();
       const banner = document.getElementById('scheduleBanner');
       const btnCancel = document.getElementById('btnCancelSched');
       if (!banner) return;
@@ -4432,8 +4543,8 @@
       if (!isAutoOn) {
         banner.style.borderColor = '#47181c';
         banner.style.background = '#1a0d0f';
-        document.getElementById('schedTitle').textContent = '⏸️ AUTOMATISMO EN PAUSA';
-        document.getElementById('schedDetail').textContent = 'Picadas programadas suspendidas';
+        document.getElementById('schedTitle').textContent = v.pauseTitle;
+        document.getElementById('schedDetail').textContent = v.pauseDetail;
         if (btnCancel) btnCancel.style.display = 'none';
         return;
       }
@@ -4441,12 +4552,13 @@
       if (cfg.festivo_hoy) {
         banner.style.borderColor = '#5c4813';
         banner.style.background = '#1f1908';
-        const motivo = (cfg.festivo_hoy.motivo || 'FESTIVO').toUpperCase();
-        document.getElementById('schedTitle').textContent = `🏖️ EXCEPCIÓN / ${motivo}`;
+        const motivo = (cfg.festivo_hoy.motivo || 'PAUSA').toUpperCase();
+        document.getElementById('schedTitle').textContent = `⏸️ ${motivo}`;
         if (cfg.proxima_accion) {
-          document.getElementById('schedDetail').textContent = `Picadas pausadas hoy • Próx: ${cfg.proxima_accion.accion.toUpperCase()} @ ${cfg.proxima_accion.hora} (${cfg.proxima_accion.motivo})`;
+          const actLabel = cfg.proxima_accion.accion === 'entrada' ? v.tagIn : v.tagOut;
+          document.getElementById('schedDetail').textContent = `En pausa hoy • Próx: ${actLabel} @ ${cfg.proxima_accion.hora}`;
         } else {
-          document.getElementById('schedDetail').textContent = 'Picadas automáticas suspendidas por día festivo';
+          document.getElementById('schedDetail').textContent = 'Eventos automáticos en pausa hoy';
         }
         if (btnCancel) btnCancel.style.display = 'none';
         return;
@@ -4456,12 +4568,13 @@
       banner.style.background = '#111722';
 
       if (cfg.proxima_accion) {
-        document.getElementById('schedTitle').textContent = `⏰ PRÓXIMO REGISTRO (${cfg.proxima_accion.motivo.toUpperCase()})`;
-        document.getElementById('schedDetail').textContent = `${cfg.proxima_accion.accion.toUpperCase()} @ ${cfg.proxima_accion.hora}`;
+        const actLabel = cfg.proxima_accion.accion === 'entrada' ? v.tagIn : v.tagOut;
+        document.getElementById('schedTitle').textContent = v.nextPrefix;
+        document.getElementById('schedDetail').textContent = `${actLabel} @ ${cfg.proxima_accion.hora}`;
         if (btnCancel) btnCancel.style.display = (cfg.proxima_accion.motivo.includes('puntual') || cfg.salida_programada_hoy) ? 'block' : 'none';
       } else if (cfg.salida_programada_hoy) {
-        document.getElementById('schedTitle').textContent = '⏰ SALIDA PROGRAMADA';
-        document.getElementById('schedDetail').textContent = `SALIDA @ ${cfg.salida_programada_hoy}`;
+        document.getElementById('schedTitle').textContent = v.nextPrefix;
+        document.getElementById('schedDetail').textContent = `${v.tagOut} @ ${cfg.salida_programada_hoy}`;
         if (btnCancel) btnCancel.style.display = 'block';
       } else {
         document.getElementById('schedTitle').textContent = '⏰ AUTOMATISMO ACTIVO';

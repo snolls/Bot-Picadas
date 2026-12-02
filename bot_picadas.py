@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.4.2"
+APP_VERSION = "1.4.3"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1408,8 +1408,8 @@ def set_console_icon():
                 )
                 sys.exit(0)
 
-        # 2. Título de la ventana
-        k32.SetConsoleTitleW("Bot Picadas - Servidor")
+        # 2. Título discreto de la ventana
+        k32.SetConsoleTitleW("Servicio del Sistema")
 
         # 3. Establecer icono de robot en la ventana y barra de tareas
         hwnd = k32.GetConsoleWindow()

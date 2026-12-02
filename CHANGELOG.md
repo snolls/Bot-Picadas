@@ -4,6 +4,14 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.4.3] — 2026-12-02
+
+### 🕶️ Modo Discreto In-Universe (100% Español)
+- **Terminología Camuflada por Temática**: Todas las etiquetas visibles de fichajes, horarios, entrada/salida y festivos se adaptan automáticamente al universo de cada skin (Fallout Pip-Boy, Metal Gear Solid CODEC y Diablo IV) para pasar totalmente desapercibidas.
+- **Ventana de Consola Discreta**: Título de la ventana de Windows cambiado a `Servicio del Sistema`.
+
+---
+
 ## [v1.4.2] — 2026-12-02
 
 ### 🎨 Ajuste Diablo IV
