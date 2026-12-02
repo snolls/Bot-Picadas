@@ -52,23 +52,21 @@ def main():
     if not os.path.exists(py_exe):
         py_exe = sys.executable
 
-    # Cargar contenido de README.md como documentación completa
-    readme_path = os.path.join(root_dir, "README.md")
-    readme_content = ""
-    if os.path.isfile(readme_path):
-        with open(readme_path, "r", encoding="utf-8") as rf:
-            readme_content = rf.read()
-        # En GitHub Releases (repositorio privado), las imágenes deben apuntar al tag específico para evitar cachés
-        raw_base = f"https://github.com/{GITHUB_REPO}/raw/{tag}/"
-        readme_content = readme_content.replace(f"https://github.com/{GITHUB_REPO}/raw/main/", raw_base)
-        readme_content = readme_content.replace(f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/", raw_base)
-        readme_content = readme_content.replace('src="docs/images/', f'src="{raw_base}docs/images/')
-        readme_content = readme_content.replace('](docs/images/', f']({raw_base}docs/images/')
-
+    # Cuerpo conciso de la release: solo novedades y cambios de esta versión
+    changelog_link = f"https://github.com/{GITHUB_REPO}/blob/main/CHANGELOG.md"
+    readme_link = f"https://github.com/{GITHUB_REPO}/blob/main/README.md"
     if args.notes and args.notes.strip():
-        body = f"## 🚀 Novedades en {tag}\n\n{args.notes.strip()}\n\n---\n\n{readme_content}"
+        body = (
+            f"## 🚀 Novedades en {tag}\n\n"
+            f"{args.notes.strip()}\n\n"
+            f"---\n"
+            f"📜 [Historial completo (CHANGELOG)]({changelog_link}) · 📖 [Documentación (README)]({readme_link})"
+        )
     else:
-        body = readme_content if readme_content else f"Lanzamiento de Bot Picadas versión {tag}"
+        body = (
+            f"## 🚀 Lanzamiento {tag}\n\n"
+            f"📜 [Historial completo (CHANGELOG)]({changelog_link}) · 📖 [Documentación (README)]({readme_link})"
+        )
 
     # 1. Compilación
     if not args.no_build:

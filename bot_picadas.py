@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.3.6"
+APP_VERSION = "1.3.7"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -821,12 +821,58 @@ def parse_semver(v_str: str) -> Tuple[int, ...]:
 
 _LAST_UPDATE_CHECK = {"timestamp": 0.0, "result": None}
 
+def _check_updates_via_web_redirect(ca: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Consulta la última release vía redirección web de GitHub (sin límite de API 60/h por IP)."""
+    try:
+        web_url = f"https://github.com/{GITHUB_REPO}/releases/latest"
+        r = requests.get(
+            web_url,
+            headers={"User-Agent": "BotPicadas-Updater"},
+            timeout=8,
+            allow_redirects=False,
+            verify=ca if ca else True
+        )
+        loc = r.headers.get("Location", "")
+        if r.status_code in (301, 302, 303, 307, 308) and "/releases/tag/" in loc:
+            tag = loc.rsplit("/releases/tag/", 1)[-1].split("?")[0].split("#")[0].strip()
+            if tag:
+                dl_url = f"https://github.com/{GITHUB_REPO}/releases/download/{tag}/BotPicadas.exe"
+                return {
+                    "update_available": (parse_semver(tag) > parse_semver(APP_VERSION)),
+                    "current_version": APP_VERSION,
+                    "latest_version": tag,
+                    "release_name": tag,
+                    "release_notes": f"Nueva versión {tag} disponible en GitHub Releases.",
+                    "published_at": None,
+                    "html_url": loc,
+                    "asset": {
+                        "id": tag,
+                        "name": "BotPicadas.exe",
+                        "size": None,
+                        "url": dl_url,
+                        "browser_download_url": dl_url
+                    }
+                }
+    except Exception:
+        pass
+    return None
+
 def check_for_updates(force: bool = False) -> Dict[str, Any]:
     now = time.time()
     if not force and _LAST_UPDATE_CHECK["result"] and (now - _LAST_UPDATE_CHECK["timestamp"] < 30.0):
         return _LAST_UPDATE_CHECK["result"]
     try:
+        ca = get_ca_bundle_path()
         token = get_github_token()
+
+        # Sin token, usar redirección web directa (inmune al límite de 60 req/h por IP de oficina)
+        if not token:
+            web_res = _check_updates_via_web_redirect(ca)
+            if web_res:
+                _LAST_UPDATE_CHECK["timestamp"] = now
+                _LAST_UPDATE_CHECK["result"] = web_res
+                return web_res
+
         headers = {
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "BotPicadas-Updater"
@@ -835,8 +881,13 @@ def check_for_updates(force: bool = False) -> Dict[str, Any]:
             headers["Authorization"] = f"Bearer {token}"
             
         url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-        ca = get_ca_bundle_path()
         r = requests.get(url, headers=headers, timeout=6, verify=ca if ca else True)
+        if r.status_code in (403, 429):
+            web_res = _check_updates_via_web_redirect(ca)
+            if web_res:
+                _LAST_UPDATE_CHECK["timestamp"] = now
+                _LAST_UPDATE_CHECK["result"] = web_res
+                return web_res
         if r.status_code == 404:
             return {"update_available": False, "current_version": APP_VERSION, "message": "No hay releases publicadas en GitHub"}
         if r.status_code != 200:
@@ -878,22 +929,27 @@ def check_for_updates(force: bool = False) -> Dict[str, Any]:
         return {"update_available": False, "current_version": APP_VERSION, "error": str(e)}
 
 def download_and_install_update() -> Dict[str, Any]:
-    check = check_for_updates()
+    check = check_for_updates(force=True)
     if not check.get("update_available"):
         return {"status": "error", "message": "No hay ninguna actualización disponible."}
         
     asset = check.get("asset")
-    if not asset or not asset.get("id"):
+    if not asset or not (asset.get("browser_download_url") or asset.get("id")):
         return {"status": "error", "message": "La release no contiene ningún archivo ejecutable (.exe)."}
 
     token = get_github_token()
-    asset_api_url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/assets/{asset['id']}"
-    headers = {
-        "Accept": "application/octet-stream",
-        "User-Agent": "BotPicadas-Updater"
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
+    if token and str(asset.get("id", "")).isdigit():
+        download_url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/assets/{asset['id']}"
+        headers = {
+            "Accept": "application/octet-stream",
+            "User-Agent": "BotPicadas-Updater",
+            "Authorization": f"Bearer {token}"
+        }
+    else:
+        download_url = asset.get("browser_download_url") or asset.get("url")
+        headers = {
+            "User-Agent": "BotPicadas-Updater"
+        }
         
     try:
         if getattr(sys, "frozen", False):
@@ -907,10 +963,11 @@ def download_and_install_update() -> Dict[str, Any]:
 
         staging_dir = os.path.join(exe_dir, "_update_staging")
         os.makedirs(staging_dir, exist_ok=True)
-        temp_exe = os.path.join(staging_dir, f"BotPicadas_new_{asset['id']}.exe")
+        safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", str(asset.get("id") or "latest"))
+        temp_exe = os.path.join(staging_dir, f"BotPicadas_new_{safe_id}.exe")
         ca = get_ca_bundle_path()
         
-        with requests.get(asset_api_url, headers=headers, stream=True, timeout=60, allow_redirects=True, verify=ca if ca else True) as resp:
+        with requests.get(download_url, headers=headers, stream=True, timeout=60, allow_redirects=True, verify=ca if ca else True) as resp:
             if resp.status_code != 200:
                 return {"status": "error", "message": f"Error descargando binario: HTTP {resp.status_code}"}
             with open(temp_exe, "wb") as f:

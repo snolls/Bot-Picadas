@@ -4,6 +4,14 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.3.7] — 2026-12-02
+
+### 🐛 Correcciones y Mejoras
+- **Auto-actualizador Inmune al Rate Limit de GitHub (HTTP 403)**: La comprobación y descarga de actualizaciones usa ahora redirección directa de GitHub Releases (`github.com/.../releases/latest` y `releases/download/...`), eliminando el límite de 60 peticiones/hora por IP compartida.
+- **Notas de Release Concisas**: Las releases en GitHub muestran únicamente las novedades y cambios de cada versión sin duplicar el README completo.
+
+---
+
 ## [v1.3.6] — 2026-12-02
 
 ### 🎨 Mejora Integral Skin Diablo IV (Sanctuary)
