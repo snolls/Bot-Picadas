@@ -94,3 +94,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+
+# Graphify knowledge graph
+graphify-out/
