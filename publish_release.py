@@ -136,31 +136,37 @@ def main():
     upload_url_template = rel_data.get("upload_url", "")
     upload_url = upload_url_template.split("{")[0]
 
-    # 4. Eliminar asset anterior si ya existía
+    # 4. Preparar assets a subir (BotPicadas.exe para auto-update + BotPicadas_Setup.exe instalador)
+    setup_path = os.path.join(root_dir, "Release", "BotPicadas_Setup.exe")
+    assets_to_upload = [("BotPicadas.exe", exe_path)]
+    if os.path.isfile(setup_path):
+        assets_to_upload.append(("BotPicadas_Setup.exe", setup_path))
+
+    asset_names = {name for name, _ in assets_to_upload}
     for asset in rel_data.get("assets", []):
-        if asset.get("name") == "BotPicadas.exe":
+        if asset.get("name") in asset_names:
             aid = asset["id"]
-            print(f"[*] Eliminando asset previo BotPicadas.exe (ID {aid})...")
+            print(f"[*] Eliminando asset previo {asset['name']} (ID {aid})...")
             requests.delete(f"https://api.github.com/repos/{GITHUB_REPO}/releases/assets/{aid}", headers=headers, timeout=15)
 
-    # 5. Subir binario a assets
-    exe_size = os.path.getsize(exe_path)
-    print(f"[*] Subiendo Release/BotPicadas.exe ({exe_size / (1024*1024):.2f} MB)...")
-    with open(exe_path, "rb") as f:
-        exe_bytes = f.read()
-
+    # 5. Subir binarios a assets
     upload_headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/octet-stream",
         "User-Agent": "BotPicadas-Publisher"
     }
-    up_resp = requests.post(f"{upload_url}?name=BotPicadas.exe", headers=upload_headers, data=exe_bytes, timeout=60)
-    if up_resp.status_code in (200, 201):
-        print(f"\n[OK] Release {tag} publicada con éxito en GitHub!")
-        print(f"[OK] Enlace: {rel_data.get('html_url')}")
-    else:
-        print(f"[!] Error al subir binario: HTTP {up_resp.status_code} - {up_resp.text}")
-        sys.exit(1)
+    for aname, apath in assets_to_upload:
+        fsize = os.path.getsize(apath)
+        print(f"[*] Subiendo Release/{aname} ({fsize / (1024*1024):.2f} MB)...")
+        with open(apath, "rb") as f:
+            fbytes = f.read()
+        up_resp = requests.post(f"{upload_url}?name={aname}", headers=upload_headers, data=fbytes, timeout=90)
+        if up_resp.status_code not in (200, 201):
+            print(f"[!] Error al subir {aname}: HTTP {up_resp.status_code} - {up_resp.text}")
+            sys.exit(1)
+
+    print(f"\n[OK] Release {tag} publicada con éxito en GitHub!")
+    print(f"[OK] Enlace: {rel_data.get('html_url')}")
 
     # 6. Sincronizar commit y tag git local y remoto
     try:

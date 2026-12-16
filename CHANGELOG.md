@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.5.0] — 2026-12-16
+
+### 📦 Aplicación Instalable por Usuario (Sin Permisos de Administrador)
+- **Instalador Windows (`BotPicadas_Setup.exe`)**: Nuevo asistente gráfico nativo que instala la aplicación en `%LOCALAPPDATA%\BotPicadas` sin requerir UAC ni privilegios de administrador.
+- **Integración Completa con Windows**: Crea accesos directos en Menú Inicio y Escritorio, opción de arranque automático con Windows (`HKCU\...\Run`) y registro en **Configuración → Aplicaciones** (`HKCU\...\Uninstall\BotPicadas`) con desinstalador integrado (`BotPicadas.exe uninstall`).
+- **Auto-actualización desde GitHub intacta**: Al residir en `%LOCALAPPDATA%\BotPicadas`, la aplicación sigue actualizándose en caliente desde GitHub Releases sin permisos de administrador y sincroniza automáticamente su versión en el registro de Windows.
+
+---
+
 ## [v1.4.6] — 2026-12-02
 
 ### 🕶️ Leyenda Discreta Bajo Demanda

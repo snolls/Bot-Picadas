@@ -121,6 +121,38 @@ def main():
         print("Error: No se encontró dist/BotPicadas.exe")
         return
 
+    # Paso 3.5: Compilar Instalador por Usuario (sin permisos de administrador)
+    installer_script = os.path.join(root_dir, "installer.py")
+    if os.path.exists(installer_script) and os.path.exists(release_exe):
+        print("Paso 3.5: Compilando instalador por usuario (Release/BotPicadas_Setup.exe)...")
+        clean_dir(os.path.join(root_dir, "build"))
+        clean_dir(os.path.join(root_dir, "dist"))
+        setup_args = [
+            py_exe, "-m", "PyInstaller",
+            "--noconfirm",
+            "--onefile",
+            "--noconsole",
+            "--clean",
+            f"--icon={icon_file}",
+            "--name", "BotPicadas_Setup",
+            "--add-data", f"{release_exe};payload",
+        ]
+        if os.path.exists(icon_file):
+            setup_args.extend(["--add-data", f"{icon_file};payload"])
+        setup_args.append(installer_script)
+        subprocess.run(setup_args, check=True)
+
+        dist_setup = os.path.join(root_dir, "dist", "BotPicadas_Setup.exe")
+        release_setup = os.path.join(release_dir, "BotPicadas_Setup.exe")
+        if os.path.exists(dist_setup):
+            if os.path.exists(release_setup):
+                try:
+                    os.remove(release_setup)
+                except Exception:
+                    pass
+            shutil.move(dist_setup, release_setup)
+            print(f"Instalador generado con éxito en: {release_setup}")
+
     print("Paso 4: Limpieza final...")
     clean_dir(os.path.join(root_dir, "build"))
     clean_dir(os.path.join(root_dir, "dist"))

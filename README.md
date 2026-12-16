@@ -11,6 +11,16 @@
 
 ---
 
+## 📦 Instalación (Sin Permisos de Administrador)
+
+Descarga **`BotPicadas_Setup.exe`** desde la [última release en GitHub](https://github.com/snolls/Bot-Picadas/releases/latest) y ejecútalo:
+- Se instala en `%LOCALAPPDATA%\BotPicadas` (sin UAC ni permisos de administrador).
+- Crea accesos directos en **Menú Inicio** y **Escritorio**, con opción de inicio automático con Windows.
+- Aparece en **Configuración → Aplicaciones** para desinstalación limpia.
+- Mantiene 100% activas las **actualizaciones automáticas desde GitHub** desde la propia interfaz web.
+
+---
+
 ## 🔒 Seguridad y Configuración del Portal
 
 Por motivos de seguridad y privacidad, **este repositorio no incluye ninguna URL corporativa, cookie ni dato personal**.

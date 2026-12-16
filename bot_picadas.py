@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.4.6"
+APP_VERSION = "1.5.0"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -902,7 +902,8 @@ def check_for_updates(force: bool = False) -> Dict[str, Any]:
         
         asset_info = None
         for a in rel.get("assets", []):
-            if a.get("name", "").lower().endswith(".exe"):
+            aname = a.get("name", "").lower()
+            if aname == "botpicadas.exe":
                 asset_info = {
                     "id": a.get("id"),
                     "name": a.get("name"),
@@ -911,6 +912,18 @@ def check_for_updates(force: bool = False) -> Dict[str, Any]:
                     "browser_download_url": a.get("browser_download_url")
                 }
                 break
+        if not asset_info:
+            for a in rel.get("assets", []):
+                aname = a.get("name", "").lower()
+                if aname.endswith(".exe") and "setup" not in aname:
+                    asset_info = {
+                        "id": a.get("id"),
+                        "name": a.get("name"),
+                        "size": a.get("size"),
+                        "url": a.get("url"),
+                        "browser_download_url": a.get("browser_download_url")
+                    }
+                    break
                 
         res = {
             "update_available": update_available,
@@ -1460,11 +1473,100 @@ def cleanup_post_update():
     except Exception:
         pass
 
+def sync_installed_registry_version():
+    """Sincroniza DisplayVersion en HKCU\\Uninstall tras cada auto-actualización."""
+    if sys.platform != "win32":
+        return
+    try:
+        import winreg
+        reg_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BotPicadas"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path, 0, winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, APP_VERSION)
+    except Exception:
+        pass
+
+def uninstall_per_user(silent: bool = False):
+    """Desinstalador limpio por usuario (sin permisos de administrador)."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    import winreg
+    if not silent:
+        res = ctypes.windll.user32.MessageBoxW(
+            0,
+            "¿Deseas desinstalar Bot Picadas de tu usuario?\nSe eliminarán accesos directos, inicio automático y archivos de la aplicación.",
+            "Desinstalar Bot Picadas",
+            0x04 | 0x20,  # MB_YESNO | MB_ICONQUESTION
+        )
+        if res != 6:  # IDYES
+            return
+
+    install_dir = get_base_dir()
+    # 1. Eliminar entradas de registro HKCU
+    for hive_path, val_name in [
+        (r"Software\Microsoft\Windows\CurrentVersion\Run", "BotPicadas"),
+    ]:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, hive_path, 0, winreg.KEY_SET_VALUE) as k:
+                winreg.DeleteValue(k, val_name)
+        except Exception:
+            pass
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BotPicadas")
+    except Exception:
+        pass
+
+    # 2. Eliminar accesos directos del usuario
+    start_lnk = os.path.join(
+        os.environ.get("APPDATA") or os.path.expanduser(r"~\AppData\Roaming"),
+        r"Microsoft\Windows\Start Menu\Programs\Bot Picadas.lnk",
+    )
+    desk_dir = os.path.join(os.path.expanduser("~"), "Desktop")
+    try:
+        buf = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(0, 0x0010, 0, 0, buf) == 0 and buf.value:
+            desk_dir = buf.value
+    except Exception:
+        pass
+    desk_lnk = os.path.join(desk_dir, "Bot Picadas.lnk")
+    for lnk in (start_lnk, desk_lnk):
+        if os.path.isfile(lnk):
+            try:
+                os.remove(lnk)
+            except Exception:
+                pass
+
+    # 3. Programar borrado diferido de %LOCALAPPDATA%\BotPicadas si estamos instalados ahí
+    norm_inst = os.path.normcase(os.path.abspath(install_dir))
+    expected_local = os.path.normcase(os.path.abspath(os.path.join(os.environ.get("LOCALAPPDATA", ""), "BotPicadas")))
+    if norm_inst == expected_local:
+        bat = os.path.join(tempfile.gettempdir(), f"uninstall_botpicadas_{os.getpid()}.bat")
+        with open(bat, "w", encoding="ascii", errors="ignore") as f:
+            f.write(
+                "@echo off\r\n"
+                "ping 127.0.0.1 -n 3 >nul\r\n"
+                f'rmdir /S /Q "{install_dir}" >nul 2>&1\r\n'
+                'del /F /Q "%~f0" >nul 2>&1\r\n'
+            )
+        subprocess.Popen(
+            ["cmd.exe", "/c", bat],
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000),
+            close_fds=True,
+        )
+
+    if not silent:
+        ctypes.windll.user32.MessageBoxW(0, "Bot Picadas se ha desinstalado correctamente.", "Desinstalación completada", 0x40)
+    os._exit(0)
+
 def main():
     cleanup_post_update()
+    sync_installed_registry_version()
+    if len(sys.argv) > 1 and sys.argv[1] == "uninstall":
+        uninstall_per_user(silent="--silent" in sys.argv)
+        return
     set_console_icon()
     parser = argparse.ArgumentParser(description="Bot Picadas - Control Horario Automatizado")
-    parser.add_argument("accion", nargs="?", default="web", choices=["entrada", "salida", "auto", "status", "web"], help="Acción a realizar o 'web' para interfaz gráfica")
+    parser.add_argument("accion", nargs="?", default="web", choices=["entrada", "salida", "auto", "status", "web", "uninstall"], help="Acción a realizar o 'web' para interfaz gráfica")
     parser.add_argument("--tipo", default="Cliente", choices=["Cliente", "Teletrabajo", "Oficina"], help="Tipo de fichaje (default: Cliente)")
     parser.add_argument("--no-retry", action="store_true", help="No esperar 60s si salta restricción de minuto")
     parser.add_argument("--visible", action="store_true", help="Abrir ventana visible de Edge si requiere login")
