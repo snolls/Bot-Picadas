@@ -15,6 +15,8 @@
 
 Descarga **`BotPicadas_Setup.exe`** desde la [última release en GitHub](https://github.com/snolls/Bot-Picadas/releases/latest) y ejecútalo:
 - Se instala en `%LOCALAPPDATA%\BotPicadas` (sin UAC ni permisos de administrador).
+- Se ejecuta en segundo plano **sin ventana CMD**, con icono discreto en la **bandeja del sistema** (clic para abrir panel, clic derecho para salir).
+- Permite **importar y exportar** archivos `.json` con tus horarios y días festivos directamente desde la interfaz web.
 - Crea accesos directos en **Menú Inicio** y **Escritorio**, con opción de inicio automático con Windows.
 - Aparece en **Configuración → Aplicaciones** para desinstalación limpia.
 - Mantiene 100% activas las **actualizaciones automáticas desde GitHub** desde la propia interfaz web.

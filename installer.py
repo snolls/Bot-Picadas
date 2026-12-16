@@ -19,7 +19,7 @@ import subprocess
 APP_NAME = "Bot Picadas"
 APP_DISPLAY_NAME = "Servicio del Sistema (Bot Picadas)"
 APP_PUBLISHER = "snolls"
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.5.1"
 APP_EXE_NAME = "BotPicadas.exe"
 UNINSTALL_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BotPicadas"
 RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"

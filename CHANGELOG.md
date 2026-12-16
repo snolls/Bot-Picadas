@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.5.1] — 2026-12-16
+
+### 🖥️ Ejecución Silenciosa sin CMD + Importar/Exportar JSON
+- **Sin ventana CMD**: `BotPicadas.exe` se compila ahora con `--noconsole` y muestra un icono discreto en la **bandeja del sistema de Windows** (clic para abrir el panel web, clic derecho para *Abrir Panel* o *Salir*).
+- **Instancia única inteligente**: Si ya está ejecutándose en segundo plano y vuelves a abrir el acceso directo, abre directamente el panel web sin lanzar procesos duplicados.
+- **Importar y Exportar configuración JSON**: Nuevos botones `📥 Importar JSON` y `📤 Exportar JSON` junto al planificador semanal para cargar o respaldar horarios (`dias_config`) y días festivos (`festivos`) desde archivos `.json` con validación automática (`POST /api/config/import`).
+
+---
+
 ## [v1.5.0] — 2026-12-16
 
 ### 📦 Aplicación Instalable por Usuario (Sin Permisos de Administrador)

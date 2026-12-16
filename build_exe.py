@@ -61,7 +61,7 @@ def main():
         py_exe, "-m", "PyInstaller",
         "--noconfirm",
         "--onefile",
-        "--console",
+        "--noconsole",
         "--clean",
         f"--icon={icon_file}",
         "--name", "BotPicadas",

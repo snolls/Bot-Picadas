@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.5.1"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1340,6 +1340,98 @@ class WebAppHandler(BaseHTTPRequestHandler):
             self._send_json({"status": "success", "config": cfg})
             return
 
+        if parsed.path == "/api/config/import":
+            length = int(self.headers.get("Content-Length", 0))
+            if length <= 0 or length > 1_048_576:
+                self._send_json({"status": "error", "message": "Archivo JSON vacío o demasiado grande."}, 400)
+                return
+            raw_body = self.rfile.read(length).decode("utf-8", errors="replace")
+            try:
+                imported = json.loads(raw_body)
+            except Exception:
+                self._send_json({"status": "error", "message": "El archivo no contiene JSON válido."}, 400)
+                return
+            if not isinstance(imported, dict):
+                self._send_json({"status": "error", "message": "El JSON debe ser un objeto de configuración."}, 400)
+                return
+
+            has_dias = isinstance(imported.get("dias_config"), dict)
+            has_festivos = isinstance(imported.get("festivos"), list)
+            has_auto = "auto_enabled" in imported
+            if not (has_dias or has_festivos or has_auto):
+                self._send_json(
+                    {"status": "error", "message": "El JSON no contiene 'dias_config' ni 'festivos'."},
+                    400,
+                )
+                return
+
+            cfg = load_config()
+            imported_days = 0
+            imported_festivos = 0
+
+            if has_auto:
+                cfg["auto_enabled"] = bool(imported["auto_enabled"])
+
+            if "portal_url" in imported and isinstance(imported["portal_url"], str):
+                cand = imported["portal_url"].strip()
+                if not cfg.get("portal_url") and cand.lower().startswith("https://"):
+                    cfg["portal_url"] = cand
+
+            allowed_day_fields = {"nombre", "activo", "partido", "entrada_1", "salida_1", "entrada_2", "salida_2", "tipo"}
+            if has_dias:
+                for k, v in imported["dias_config"].items():
+                    sk = str(k)
+                    if sk in cfg["dias_config"] and isinstance(v, dict):
+                        clean_day = {}
+                        for fk, fv in v.items():
+                            if fk not in allowed_day_fields:
+                                continue
+                            if fk in ("activo", "partido"):
+                                clean_day[fk] = bool(fv)
+                            elif fk == "tipo" and fv in ("Cliente", "Teletrabajo", "Oficina"):
+                                clean_day[fk] = fv
+                            elif isinstance(fv, str):
+                                clean_day[fk] = fv.strip()[:32]
+                        if clean_day:
+                            cfg["dias_config"][sk].update(clean_day)
+                            imported_days += 1
+
+            if has_festivos:
+                by_date = {}
+                for item in imported["festivos"]:
+                    fecha = ""
+                    motivo = "Festivo"
+                    if isinstance(item, dict):
+                        fecha = str(item.get("fecha", "")).strip()
+                        motivo = str(item.get("motivo", "Festivo")).strip() or "Festivo"
+                    elif isinstance(item, str):
+                        fecha = item.strip()
+                    if re.match(r"^\d{4}-\d{2}-\d{2}$", fecha):
+                        by_date[fecha] = {"fecha": fecha, "motivo": motivo[:80]}
+                cfg["festivos"] = [by_date[d] for d in sorted(by_date.keys())]
+                imported_festivos = len(cfg["festivos"])
+
+            purge_past_festivos(cfg)
+            save_config(cfg)
+            today_str = datetime.datetime.now().strftime("%Y-%m-%d")
+            cfg["festivo_hoy"] = get_festivo_info(today_str, cfg)
+            cfg["proxima_accion"] = calcular_proxima_accion()
+            self._send_json({
+                "status": "success",
+                "config": cfg,
+                "imported": {
+                    "dias": imported_days,
+                    "festivos": len(cfg.get("festivos", [])),
+                    "festivos_raw": imported_festivos,
+                },
+            })
+            return
+
+        if parsed.path == "/api/shutdown":
+            self._send_json({"status": "success", "message": "Deteniendo servicio..."})
+            threading.Timer(0.3, lambda: os._exit(0)).start()
+            return
+
         if parsed.path == "/api/programar-salida":
             length = int(self.headers.get("Content-Length", 0))
             raw_body = self.rfile.read(length).decode("utf-8")
@@ -1370,24 +1462,229 @@ class WebAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+def _find_app_icon_path() -> Optional[str]:
+    candidates = [
+        os.path.join(get_bundle_dir(), "robot.ico"),
+        os.path.join(get_base_dir(), "robot.ico"),
+        os.path.join(os.path.dirname(get_base_dir()), "robot.ico"),
+        os.path.join(os.getcwd(), "robot.ico"),
+        os.path.join(get_bundle_dir(), "frontend", "favicon.ico"),
+        os.path.join(get_base_dir(), "frontend", "favicon.ico"),
+    ]
+    return next((c for c in candidates if os.path.isfile(c)), None)
+
+
+def start_system_tray(port: int, server_ref=None):
+    """Icono nativo en la bandeja del sistema de Windows (sin ventana CMD)."""
+    if sys.platform != "win32":
+        return
+
+    def _tray_thread():
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            user32 = ctypes.windll.user32
+            shell32 = ctypes.windll.shell32
+            kernel32 = ctypes.windll.kernel32
+
+            LRESULT = ctypes.c_ssize_t
+            WPARAM = ctypes.c_size_t
+            LPARAM = ctypes.c_ssize_t
+            WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT, WPARAM, LPARAM)
+
+            class WNDCLASSEXW(ctypes.Structure):
+                _fields_ = [
+                    ("cbSize", wintypes.UINT),
+                    ("style", wintypes.UINT),
+                    ("lpfnWndProc", WNDPROC),
+                    ("cbClsExtra", ctypes.c_int),
+                    ("cbWndExtra", ctypes.c_int),
+                    ("hInstance", wintypes.HINSTANCE),
+                    ("hIcon", wintypes.HICON),
+                    ("hCursor", wintypes.HANDLE),
+                    ("hbrBackground", wintypes.HBRUSH),
+                    ("lpszMenuName", wintypes.LPCWSTR),
+                    ("lpszClassName", wintypes.LPCWSTR),
+                    ("hIconSm", wintypes.HICON),
+                ]
+
+            class NOTIFYICONDATAW(ctypes.Structure):
+                _fields_ = [
+                    ("cbSize", wintypes.DWORD),
+                    ("hWnd", wintypes.HWND),
+                    ("uID", wintypes.UINT),
+                    ("uFlags", wintypes.UINT),
+                    ("uCallbackMessage", wintypes.UINT),
+                    ("hIcon", wintypes.HICON),
+                    ("szTip", wintypes.WCHAR * 128),
+                    ("dwState", wintypes.DWORD),
+                    ("dwStateMask", wintypes.DWORD),
+                    ("szInfo", wintypes.WCHAR * 256),
+                    ("uVersion", wintypes.UINT),
+                    ("szInfoTitle", wintypes.WCHAR * 64),
+                    ("dwInfoFlags", wintypes.DWORD),
+                ]
+
+            user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, WPARAM, LPARAM]
+            user32.DefWindowProcW.restype = LRESULT
+            user32.RegisterClassExW.argtypes = [ctypes.POINTER(WNDCLASSEXW)]
+            user32.RegisterClassExW.restype = wintypes.ATOM
+            user32.CreateWindowExW.argtypes = [
+                wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID,
+            ]
+            user32.CreateWindowExW.restype = wintypes.HWND
+            user32.LoadImageW.argtypes = [
+                wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+                ctypes.c_int, ctypes.c_int, wintypes.UINT,
+            ]
+            user32.LoadImageW.restype = wintypes.HANDLE
+            user32.CreatePopupMenu.restype = wintypes.HMENU
+            user32.AppendMenuW.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_size_t, wintypes.LPCWSTR]
+            user32.TrackPopupMenu.argtypes = [
+                wintypes.HMENU, wintypes.UINT, ctypes.c_int, ctypes.c_int,
+                ctypes.c_int, wintypes.HWND, wintypes.LPVOID,
+            ]
+            user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+            user32.DestroyMenu.argtypes = [wintypes.HMENU]
+            user32.DestroyWindow.argtypes = [wintypes.HWND]
+            shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]
+            shell32.Shell_NotifyIconW.restype = wintypes.BOOL
+            kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+            kernel32.GetModuleHandleW.restype = wintypes.HINSTANCE
+
+            WM_USER = 0x0400
+            WM_TRAY = WM_USER + 20
+            WM_COMMAND = 0x0111
+            WM_DESTROY = 0x0002
+            WM_LBUTTONUP = 0x0202
+            WM_LBUTTONDBLCLK = 0x0203
+            WM_RBUTTONUP = 0x0205
+            NIM_ADD = 0x00000000
+            NIM_DELETE = 0x00000002
+            NIF_MESSAGE = 0x00000001
+            NIF_ICON = 0x00000002
+            NIF_TIP = 0x00000004
+            MF_STRING = 0x00000000
+            MF_SEPARATOR = 0x00000800
+            TPM_LEFTALIGN = 0x0000
+            TPM_BOTTOMALIGN = 0x0020
+            ID_OPEN = 1001
+            ID_EXIT = 1002
+
+            url = f"http://127.0.0.1:{port}"
+            nid_holder = [None]
+
+            def wnd_proc(hwnd, msg, wparam, lparam):
+                if msg == WM_TRAY:
+                    ev = lparam & 0xFFFF
+                    if ev in (WM_LBUTTONUP, WM_LBUTTONDBLCLK):
+                        webbrowser.open(url)
+                        return 0
+                    if ev == WM_RBUTTONUP:
+                        menu = user32.CreatePopupMenu()
+                        user32.AppendMenuW(menu, MF_STRING, ID_OPEN, "Abrir Panel")
+                        user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
+                        user32.AppendMenuW(menu, MF_STRING, ID_EXIT, "Salir")
+                        pt = wintypes.POINT()
+                        user32.GetCursorPos(ctypes.byref(pt))
+                        user32.SetForegroundWindow(hwnd)
+                        user32.TrackPopupMenu(menu, TPM_LEFTALIGN | TPM_BOTTOMALIGN, pt.x, pt.y, 0, hwnd, None)
+                        user32.DestroyMenu(menu)
+                        return 0
+                elif msg == WM_COMMAND:
+                    cmd_id = wparam & 0xFFFF
+                    if cmd_id == ID_OPEN:
+                        webbrowser.open(url)
+                        return 0
+                    if cmd_id == ID_EXIT:
+                        if nid_holder[0] is not None:
+                            shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid_holder[0]))
+                        user32.DestroyWindow(hwnd)
+                        if server_ref is not None:
+                            try:
+                                threading.Thread(target=server_ref.shutdown, daemon=True).start()
+                            except Exception:
+                                pass
+                        os._exit(0)
+                elif msg == WM_DESTROY:
+                    if nid_holder[0] is not None:
+                        shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid_holder[0]))
+                    user32.PostQuitMessage(0)
+                    return 0
+                return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+            wnd_proc_cb = WNDPROC(wnd_proc)
+            hinst = kernel32.GetModuleHandleW(None)
+            cls_name = f"BotPicadasTray_{os.getpid()}"
+
+            wc = WNDCLASSEXW()
+            wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
+            wc.lpfnWndProc = wnd_proc_cb
+            wc.hInstance = hinst
+            wc.lpszClassName = cls_name
+            user32.RegisterClassExW(ctypes.byref(wc))
+
+            hwnd = user32.CreateWindowExW(0, cls_name, "Servicio del Sistema", 0, 0, 0, 0, 0, None, None, hinst, None)
+            if not hwnd:
+                return
+
+            hicon = None
+            ico_path = _find_app_icon_path()
+            if ico_path:
+                hicon = user32.LoadImageW(None, os.path.abspath(ico_path), 1, 16, 16, 0x00000010)
+            if not hicon:
+                hicon = user32.LoadIconW(None, 32512)  # IDI_APPLICATION
+
+            nid = NOTIFYICONDATAW()
+            nid.cbSize = ctypes.sizeof(NOTIFYICONDATAW)
+            nid.hWnd = hwnd
+            nid.uID = 1
+            nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
+            nid.uCallbackMessage = WM_TRAY
+            nid.hIcon = hicon
+            nid.szTip = "Servicio del Sistema"
+            nid_holder[0] = nid
+
+            shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
+
+            msg = wintypes.MSG()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                user32.TranslateMessage(ctypes.byref(msg))
+                user32.DispatchMessageW(ctypes.byref(msg))
+        except Exception:
+            pass
+
+    threading.Thread(target=_tray_thread, daemon=True).start()
+
+
 def iniciar_servidor_web(port: int = DEFAULT_WEB_PORT, open_browser: bool = True):
+    url = f"http://127.0.0.1:{port}"
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), WebAppHandler)
+    except OSError:
+        # Ya hay una instancia activa en este puerto: abrir panel y salir limpiamente
+        if open_browser:
+            webbrowser.open(url)
+        return
+
     # Iniciar programador en segundo plano
     sched_thread = threading.Thread(target=scheduler_worker, daemon=True)
     sched_thread.start()
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), WebAppHandler)
-    url = f"http://127.0.0.1:{port}"
-    print("Iniciando servidor... Mantén esta ventana minimizada mientras usas la aplicación. Ciérrala para apagar el servidor\n")
+    # Icono discreto en bandeja del sistema (permite abrir panel o salir sin CMD)
+    start_system_tray(port, server_ref=server)
+
     print(f"[*] Interfaz Web iniciada en: {url}")
-    print(f"[*] Presione CTRL+C para detener\n")
 
     if open_browser:
-        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
 
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nServidor detenido.")
         server.server_close()
 
 def set_console_icon():
@@ -1396,62 +1693,10 @@ def set_console_icon():
     try:
         import ctypes
         k32 = ctypes.windll.kernel32
-        u32 = ctypes.windll.user32
-
-        # 1. Desacoplar de Windows Terminal hacia consola clásica independiente (conhost)
-        is_web = (len(sys.argv) == 1) or (len(sys.argv) > 1 and sys.argv[1] == "web")
-        in_wt = bool(os.environ.get("WT_SESSION"))
-
-        if is_web and in_wt and not os.environ.get("_CONHOST_ACTIVE"):
-            conhost_exe = os.path.expandvars(r"%SystemRoot%\System32\conhost.exe")
-            if os.path.isfile(conhost_exe):
-                env = os.environ.copy()
-                env["_CONHOST_ACTIVE"] = "1"
-                env.pop("WT_SESSION", None)
-                env.pop("WT_PROFILE_ID", None)
-                if getattr(sys, "frozen", False):
-                    cmd = [conhost_exe, sys.executable] + sys.argv[1:]
-                else:
-                    cmd = [conhost_exe, sys.executable, os.path.abspath(__file__)] + sys.argv[1:]
-                # CREATE_NEW_CONSOLE = 0x00000010
-                subprocess.Popen(
-                    cmd,
-                    env=env,
-                    creationflags=0x00000010
-                )
-                sys.exit(0)
-
-        # 2. Título discreto de la ventana
-        k32.SetConsoleTitleW("Servicio del Sistema")
-
-        # 3. Establecer icono de robot en la ventana y barra de tareas
         hwnd = k32.GetConsoleWindow()
-        if hwnd:
-            candidates = [
-                os.path.join(get_bundle_dir(), "robot.ico"),
-                os.path.join(get_base_dir(), "robot.ico"),
-                os.path.join(os.path.dirname(get_base_dir()), "robot.ico"),
-                os.path.join(os.getcwd(), "robot.ico"),
-                os.path.join(get_bundle_dir(), "frontend", "favicon.ico"),
-                os.path.join(get_base_dir(), "frontend", "favicon.ico"),
-            ]
-            ico_path = next((c for c in candidates if os.path.isfile(c)), None)
-
-            hicon_big = None
-            hicon_small = None
-            if ico_path:
-                hicon_big = u32.LoadImageW(0, os.path.abspath(ico_path), 1, 32, 32, 0x00000010)
-                hicon_small = u32.LoadImageW(0, os.path.abspath(ico_path), 1, 16, 16, 0x00000010)
-
-            if not hicon_small:
-                hinstance = k32.GetModuleHandleW(None)
-                hicon_big = u32.LoadImageW(hinstance, 1, 1, 32, 32, 0)
-                hicon_small = u32.LoadImageW(hinstance, 1, 1, 16, 16, 0)
-
-            if hicon_big:
-                u32.SendMessageW(hwnd, 0x0080, 1, hicon_big)
-            if hicon_small:
-                u32.SendMessageW(hwnd, 0x0080, 0, hicon_small)
+        if not hwnd:
+            return
+        k32.SetConsoleTitleW("Servicio del Sistema")
     except Exception:
         pass
 
@@ -1559,6 +1804,10 @@ def uninstall_per_user(silent: bool = False):
     os._exit(0)
 
 def main():
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
     cleanup_post_update()
     sync_installed_registry_version()
     if len(sys.argv) > 1 and sys.argv[1] == "uninstall":
