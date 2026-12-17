@@ -797,7 +797,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.5.2"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1462,6 +1462,56 @@ class WebAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+def get_ui_app_profile_dir() -> str:
+    """Perfil aislado exclusivo para la ventana de escritorio (no interfiere con Edge ni otros WebViews)."""
+    local_app = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+    pdir = os.path.join(local_app, "BotPicadas", "ui_profile")
+    os.makedirs(pdir, exist_ok=True)
+    return pdir
+
+
+def find_chromium_app_exe() -> Optional[str]:
+    edge = find_edge_path()
+    if edge:
+        return edge
+    chrome_candidates = [
+        os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
+        os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"),
+        os.path.expandvars(r"%LocalAppData%\Google\Chrome\Application\chrome.exe"),
+    ]
+    for path in chrome_candidates:
+        if os.path.isfile(path):
+            return path
+    return shutil.which("chrome")
+
+
+def open_desktop_window(url: str):
+    """Abre la interfaz como aplicación de escritorio independiente en un perfil aislado."""
+    exe = find_chromium_app_exe()
+    if exe:
+        try:
+            ui_profile = get_ui_app_profile_dir()
+            cmd = [
+                exe,
+                f"--app={url}",
+                f"--user-data-dir={ui_profile}",
+                "--window-size=1180,860",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--disable-extensions",
+                "--disable-features=msEdgeSidebarV2,msHub,msEdgeStartupBoost",
+            ]
+            subprocess.Popen(
+                cmd,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000),
+                close_fds=True,
+            )
+            return
+        except Exception:
+            pass
+    webbrowser.open(url)
+
+
 def _find_app_icon_path() -> Optional[str]:
     candidates = [
         os.path.join(get_bundle_dir(), "robot.ico"),
@@ -1581,7 +1631,7 @@ def start_system_tray(port: int, server_ref=None):
                 if msg == WM_TRAY:
                     ev = lparam & 0xFFFF
                     if ev in (WM_LBUTTONUP, WM_LBUTTONDBLCLK):
-                        webbrowser.open(url)
+                        open_desktop_window(url)
                         return 0
                     if ev == WM_RBUTTONUP:
                         menu = user32.CreatePopupMenu()
@@ -1597,7 +1647,7 @@ def start_system_tray(port: int, server_ref=None):
                 elif msg == WM_COMMAND:
                     cmd_id = wparam & 0xFFFF
                     if cmd_id == ID_OPEN:
-                        webbrowser.open(url)
+                        open_desktop_window(url)
                         return 0
                     if cmd_id == ID_EXIT:
                         if nid_holder[0] is not None:
@@ -1665,9 +1715,9 @@ def iniciar_servidor_web(port: int = DEFAULT_WEB_PORT, open_browser: bool = True
     try:
         server = ThreadingHTTPServer(("127.0.0.1", port), WebAppHandler)
     except OSError:
-        # Ya hay una instancia activa en este puerto: abrir panel y salir limpiamente
+        # Ya hay una instancia activa en este puerto: abrir ventana de escritorio y salir limpiamente
         if open_browser:
-            webbrowser.open(url)
+            open_desktop_window(url)
         return
 
     # Iniciar programador en segundo plano
@@ -1680,7 +1730,7 @@ def iniciar_servidor_web(port: int = DEFAULT_WEB_PORT, open_browser: bool = True
     print(f"[*] Interfaz Web iniciada en: {url}")
 
     if open_browser:
-        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.8, lambda: open_desktop_window(url)).start()
 
     try:
         server.serve_forever()

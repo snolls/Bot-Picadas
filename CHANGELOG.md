@@ -4,6 +4,14 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.5.2] — 2026-12-17
+
+### 🪟 Aplicación de Escritorio Independiente (Perfil Aislado)
+- **Ventana nativa sin navegador**: Al iniciar o abrir desde la bandeja del sistema, la app se abre en su propia ventana de escritorio independiente (`--app`, sin barra de direcciones ni pestañas) con título discreto (`Pip-Boy 3000 // Sistema`).
+- **Aislamiento total**: Utiliza su propio perfil dedicado (`%LOCALAPPDATA%\BotPicadas\ui_profile`), sin compartir ni interferir con el navegador normal, otros WebViews ni el perfil de inicio de sesión SSO.
+
+---
+
 ## [v1.5.1] — 2026-12-16
 
 ### 🖥️ Ejecución Silenciosa sin CMD + Importar/Exportar JSON
