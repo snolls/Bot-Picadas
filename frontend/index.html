@@ -934,6 +934,67 @@
       outline: 2px solid #fff;
     }
 
+    .cal-day.reduced {
+      background: #00d4ff !important;
+      border-color: #00d4ff !important;
+      color: #041016 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 8px rgba(0, 212, 255, 0.55);
+    }
+
+    .cal-day.reduced.selected {
+      outline: 2px solid #fff;
+    }
+
+    .cal-mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .cal-mode-btn {
+      background: #14181e;
+      border: 1px solid #333a46;
+      color: #9aa4b2;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-family: var(--font-engraved);
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .cal-mode-btn.active-festivo {
+      background: rgba(255, 183, 3, 0.18);
+      border-color: #ffb703;
+      color: #ffb703;
+    }
+
+    .cal-mode-btn.active-reducida {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: #00d4ff;
+      color: #00d4ff;
+    }
+
+    .cal-reduced-times {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cal-reduced-times input[type="time"] {
+      background: #111417;
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      border-radius: 4px;
+      color: #00d4ff;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      flex: 1;
+      min-width: 0;
+    }
+
     .cal-action-box {
       margin-top: 8px;
       padding-top: 8px;
@@ -2488,6 +2549,12 @@
       border-color: #e8b44c !important;
       color: #fff4d9 !important;
     }
+    body[data-skin="diablo"] .cal-day.reduced {
+      background: linear-gradient(180deg, #1b4d78 0%, #0d243b 100%) !important;
+      border-color: #5cb8ff !important;
+      color: #e8f6ff !important;
+      box-shadow: 0 0 8px rgba(92, 184, 255, 0.45) !important;
+    }
     body[data-skin="diablo"] .holiday-item,
     body[data-skin="diablo"] #holidaysList > div {
       background: linear-gradient(90deg, rgba(36, 12, 10, 0.94) 0%, rgba(18, 6, 6, 0.96) 100%) !important;
@@ -2688,7 +2755,7 @@
         </div>
         <button id="btnToggleSfx" onclick="togglePipSfx()" title="Activar/Silenciar efectos de sonido" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🔊 SFX ]</button>
         <button id="btnToggleHunt" onclick="toggleMutarachaHunt()" title="Activar/Desactivar animación de patrulla" style="background:transparent; border:1px solid var(--pip-dim); color:var(--pip-green); font-family:var(--font-engraved); font-size:0.68rem; padding:2px 6px; cursor:pointer; text-transform:uppercase; border-radius:2px;">[ 🪳 VATS ]</button>
-        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.5.2</span>
+        <span class="version-badge" id="appVersionBadge" onclick="checkAppUpdate(true)" title="Clic para buscar actualizaciones">v1.5.3</span>
       </div>
     </div>
 
@@ -3026,13 +3093,23 @@
                   <span id="calSelectedDateLabel" style="font-family:var(--font-mono); font-size:0.75rem; color:#ffb703; font-weight:700;">📅 --/--/----</span>
                   <span id="calSelectedStatus" style="font-size:0.65rem; font-weight:800; font-family:var(--font-engraved); text-transform:uppercase;"></span>
                 </div>
+                <div class="cal-mode-row">
+                  <button type="button" id="btnCalModeFestivo" class="cal-mode-btn active-festivo" onclick="setCalEntryMode('festivo')" title="Día sin actividad (festivo o vacaciones)">⏸️ Pausa / Festivo</button>
+                  <button type="button" id="btnCalModeReducida" class="cal-mode-btn" onclick="setCalEntryMode('reducida')" title="Jornada reducida con horario especial (por defecto 07:30–15:30)">⏱️ Reducida</button>
+                </div>
+                <div id="calReducedTimesRow" class="cal-reduced-times" style="display:none;">
+                  <input type="time" id="inputReducedEntrada" value="07:30" title="Hora inicio jornada reducida">
+                  <span style="font-family:var(--font-mono); font-size:0.72rem; color:#00d4ff;">→</span>
+                  <input type="time" id="inputReducedSalida" value="15:30" title="Hora fin jornada reducida">
+                </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="text" id="inputHolidayMotivo" placeholder="Etiqueta (ej: Pausa, Evento...)"
+                  <input type="text" id="inputHolidayMotivo" placeholder="Etiqueta (ej: Pausa, Reducida...)"
                     style="background:#111417; border:1px solid #333a46; border-radius:4px; color:#fff; padding:6px 8px; font-family:var(--font-engraved); font-size:0.75rem; flex:1; min-width:0; box-sizing:border-box;">
-                  <button id="btnToggleFestivo" onclick="accionToggleFestivo()"
+                  <button type="button" id="btnToggleFestivo" onclick="accionToggleFestivo()"
                     style="background:#23272f; border:1px solid #3d4553; color:#00ff88; padding:6px 10px; border-radius:4px; font-family:var(--font-engraved); font-size:0.72rem; font-weight:800; cursor:pointer; text-transform:uppercase; white-space:nowrap; flex-shrink:0;">
                     <span>➕ Guardar</span>
                   </button>
+                  <button type="button" id="btnRemoveFestivo" onclick="accionQuitarFestivo()" style="display:none; background:#23272f; border:1px solid #ff5c5c; color:#ff5c5c; padding:6px 8px; border-radius:4px; font-family:var(--font-engraved); font-size:0.72rem; font-weight:800; cursor:pointer; text-transform:uppercase; white-space:nowrap; flex-shrink:0;" title="Quitar marca de este día">✕</button>
                 </div>
               </div>
             </div>
@@ -3056,7 +3133,7 @@
       <div><span id="footerStat2">HP 100/100</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
       <div><span id="footerStat3">RADS 0</span></div>
       <div><span id="footerStat4">AP 90/90</span> <span class="pip-gauge"><span class="pip-gauge-fill" style="width:100%;"></span></span></div>
-      <div id="footerOsLabel">ROBCO OS v1.5.2</div>
+      <div id="footerOsLabel">ROBCO OS v1.5.3</div>
     </div>
 
     <!-- Authentic Diablo IV Bottom Action HUD (Life Globe + 10-Pip Paragon XP Bar + Resource Globe) -->
@@ -3069,7 +3146,7 @@
         <div class="diablo-xp-meta">
           <span>LVL 100 · PARAGON 240</span>
           <span id="diabloBottomTier">WT IV: TORMENT</span>
-          <span>SANCTUARY v1.5.2</span>
+          <span>SANCTUARY v1.5.3</span>
         </div>
         <div class="diablo-xp-bar" title="Experiencia de Santuario">
           <div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div><div class="diablo-xp-pip"></div>
@@ -3242,7 +3319,7 @@
         pauseTitle: '⏸️ TEMPORIZADOR EN PAUSA',
         pauseDetail: 'Eventos automáticos suspendidos',
         logInit: 'TERMINAL ROBCO LISTO.',
-        osLabel: 'ROBCO OS v1.5.2'
+        osLabel: 'ROBCO OS v1.5.3'
       },
       codec: {
         docTitle: 'CODEC 140.85',
@@ -3266,7 +3343,7 @@
         pauseTitle: '⏸️ ENLACE EN ESPERA',
         pauseDetail: 'Sincronización automática pausada',
         logInit: 'ENLACE CODEC LISTO.',
-        osLabel: 'FOXHOUND OS v1.5.2'
+        osLabel: 'FOXHOUND OS v1.5.3'
       },
       diablo: {
         docTitle: 'Santuario IV',
@@ -3290,7 +3367,7 @@
         pauseTitle: '⏸️ EVENTOS EN PAUSA',
         pauseDetail: 'Temporizadores de Santuario pausados',
         logInit: 'TOMO DE SANTUARIO LISTO.',
-        osLabel: 'SANCTUARY OS v1.5.2'
+        osLabel: 'SANCTUARY OS v1.5.3'
       }
     };
 
@@ -4978,6 +5055,7 @@
           // Sincronizar estado dinámico del automatismo y festivos
           configState.festivos = data.config.festivos || [];
           configState.festivo_hoy = data.config.festivo_hoy;
+          configState.jornada_reducida_hoy = data.config.jornada_reducida_hoy;
           configState.proxima_accion = data.config.proxima_accion;
           configState.salida_programada_hoy = data.config.salida_programada_hoy;
           configState.fecha_programada_hoy = data.config.fecha_programada_hoy;
@@ -5048,13 +5126,20 @@
         
         const festivoInfo = festivos.find(f => (typeof f === 'string' ? f : f.fecha) === dStr);
         const isHoliday = !!festivoInfo;
+        const isReduced = isHoliday && typeof festivoInfo === 'object' && festivoInfo.tipo === 'reducida';
 
         const cell = document.createElement('div');
         cell.className = 'cal-day';
         if (isPast) cell.classList.add('past');
         if (isToday) cell.classList.add('today');
         if (isSelected) cell.classList.add('selected');
-        if (isHoliday) {
+        if (isReduced) {
+          cell.classList.add('reduced');
+          const motivo = festivoInfo.motivo || 'Jornada reducida';
+          const ent = festivoInfo.entrada || '07:30';
+          const sal = festivoInfo.salida || '15:30';
+          cell.title = `${d}: ${motivo} (${ent}–${sal})`;
+        } else if (isHoliday) {
           cell.classList.add('holiday');
           const motivo = typeof festivoInfo === 'string' ? 'Festivo' : (festivoInfo.motivo || 'Festivo');
           cell.title = `${d}: ${motivo}`;
@@ -5091,12 +5176,36 @@
       renderCalendar();
     }
 
+    let calEntryMode = 'festivo';
+
+    function setCalEntryMode(mode) {
+      calEntryMode = (mode === 'reducida') ? 'reducida' : 'festivo';
+      const btnF = document.getElementById('btnCalModeFestivo');
+      const btnR = document.getElementById('btnCalModeReducida');
+      const timesRow = document.getElementById('calReducedTimesRow');
+      const motivoInput = document.getElementById('inputHolidayMotivo');
+      if (btnF) btnF.className = 'cal-mode-btn' + (calEntryMode === 'festivo' ? ' active-festivo' : '');
+      if (btnR) btnR.className = 'cal-mode-btn' + (calEntryMode === 'reducida' ? ' active-reducida' : '');
+      if (timesRow) timesRow.style.display = (calEntryMode === 'reducida') ? 'flex' : 'none';
+      if (motivoInput) {
+        const cur = motivoInput.value.trim();
+        if (calEntryMode === 'reducida' && (!cur || cur === 'Festivo')) {
+          motivoInput.value = 'Jornada reducida';
+        } else if (calEntryMode === 'festivo' && (!cur || cur === 'Jornada reducida')) {
+          motivoInput.value = 'Festivo';
+        }
+      }
+    }
+
     function updateCalActionBox() {
       const box = document.getElementById('calActionBox');
       const label = document.getElementById('calSelectedDateLabel');
       const statusEl = document.getElementById('calSelectedStatus');
       const motivoInput = document.getElementById('inputHolidayMotivo');
+      const entInput = document.getElementById('inputReducedEntrada');
+      const salInput = document.getElementById('inputReducedSalida');
       const btn = document.getElementById('btnToggleFestivo');
+      const btnRem = document.getElementById('btnRemoveFestivo');
       if (!box) return;
 
       if (!calSelectedDate) {
@@ -5113,27 +5222,40 @@
       const existente = festivos.find(f => (typeof f === 'string' ? f : f.fecha) === calSelectedDate);
 
       if (existente) {
+        const isRed = typeof existente === 'object' && existente.tipo === 'reducida';
+        setCalEntryMode(isRed ? 'reducida' : 'festivo');
         if (statusEl) {
-          statusEl.textContent = '🏖️ FESTIVO ACTIVO';
-          statusEl.style.color = '#ffb703';
+          statusEl.textContent = isRed ? `⏱️ REDUCIDA ${existente.entrada || '07:30'}–${existente.salida || '15:30'}` : '🏖️ FESTIVO ACTIVO';
+          statusEl.style.color = isRed ? '#00d4ff' : '#ffb703';
         }
-        if (motivoInput) motivoInput.value = typeof existente === 'string' ? 'Festivo' : (existente.motivo || 'Festivo');
+        if (motivoInput) motivoInput.value = typeof existente === 'string' ? 'Festivo' : (existente.motivo || (isRed ? 'Jornada reducida' : 'Festivo'));
+        if (isRed) {
+          if (entInput) entInput.value = existente.entrada || '07:30';
+          if (salInput) salInput.value = existente.salida || '15:30';
+        }
         if (btn) {
-          btn.innerHTML = '<span>✕ Quitar</span>';
-          btn.style.color = '#ff5c5c';
-          btn.style.borderColor = '#ff5c5c';
+          btn.innerHTML = '<span>💾 Guardar</span>';
+          btn.style.color = isRed ? '#00d4ff' : '#ffb703';
+          btn.style.borderColor = isRed ? '#00d4ff' : '#ffb703';
         }
+        if (btnRem) btnRem.style.display = 'inline-block';
       } else {
+        setCalEntryMode(calEntryMode);
         if (statusEl) {
           statusEl.textContent = 'DISPONIBLE';
           statusEl.style.color = '#00ff88';
         }
-        if (motivoInput && (!motivoInput.value || motivoInput.value === 'Festivo')) motivoInput.value = 'Festivo';
+        if (entInput && !entInput.value) entInput.value = '07:30';
+        if (salInput && !salInput.value) salInput.value = '15:30';
+        if (motivoInput && (!motivoInput.value || motivoInput.value === 'Festivo' || motivoInput.value === 'Jornada reducida')) {
+          motivoInput.value = (calEntryMode === 'reducida') ? 'Jornada reducida' : 'Festivo';
+        }
         if (btn) {
           btn.innerHTML = '<span>➕ Marcar</span>';
           btn.style.color = '#00ff88';
           btn.style.borderColor = '#3d4553';
         }
+        if (btnRem) btnRem.style.display = 'none';
       }
     }
 
@@ -5141,23 +5263,51 @@
       if (!calSelectedDate) return;
       if (!configState.festivos) configState.festivos = [];
 
+      const motivoInput = document.getElementById('inputHolidayMotivo');
+      const entInput = document.getElementById('inputReducedEntrada');
+      const salInput = document.getElementById('inputReducedSalida');
+      const motivo = motivoInput ? motivoInput.value.trim() : '';
+
+      let entry;
+      if (calEntryMode === 'reducida') {
+        const entrada = (entInput && entInput.value) ? entInput.value : '07:30';
+        const salida = (salInput && salInput.value) ? salInput.value : '15:30';
+        entry = {
+          fecha: calSelectedDate,
+          motivo: motivo || 'Jornada reducida',
+          tipo: 'reducida',
+          entrada,
+          salida
+        };
+      } else {
+        entry = {
+          fecha: calSelectedDate,
+          motivo: motivo || 'Día festivo / Excepción',
+          tipo: 'festivo'
+        };
+      }
+
       const idx = configState.festivos.findIndex(f => (typeof f === 'string' ? f : f.fecha) === calSelectedDate);
       if (idx >= 0) {
-        configState.festivos.splice(idx, 1);
-        log(`🗑️ EXCEPCIÓN ELIMINADA: ${calSelectedDate}`);
+        configState.festivos[idx] = entry;
       } else {
-        const motivoInput = document.getElementById('inputHolidayMotivo');
-        const motivo = motivoInput ? motivoInput.value.trim() : '';
-        configState.festivos.push({
-          fecha: calSelectedDate,
-          motivo: motivo || 'Día festivo / Excepción'
-        });
+        configState.festivos.push(entry);
+      }
+
+      if (entry.tipo === 'reducida') {
+        log(`⏱️ JORNADA REDUCIDA (${entry.entrada}–${entry.salida}): ${calSelectedDate}`);
+      } else {
         log(`🏖️ EXCEPCIÓN AÑADIDA: ${calSelectedDate}`);
       }
 
       await guardarConfigFestivos();
       renderCalendar();
       renderHolidaysList();
+    }
+
+    async function accionQuitarFestivo() {
+      if (!calSelectedDate) return;
+      await eliminarFestivo(calSelectedDate);
     }
 
     function renderHolidaysList() {
@@ -5187,13 +5337,18 @@
       container.innerHTML = '';
       sorted.forEach(item => {
         const fecha = typeof item === 'string' ? item : (item.fecha || '');
-        const motivo = typeof item === 'string' ? 'Excepción' : (item.motivo || 'Festivo');
+        const isRed = typeof item === 'object' && item.tipo === 'reducida';
+        const motivoBase = typeof item === 'string' ? 'Excepción' : (item.motivo || (isRed ? 'Jornada reducida' : 'Festivo'));
+        const motivo = isRed ? `${motivoBase} (${item.entrada || '07:30'}–${item.salida || '15:30'})` : motivoBase;
         
         let fechaDisplay = fecha;
         const parts = fecha.split('-');
         if (parts.length === 3) {
           fechaDisplay = `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
+
+        const badgeColor = isRed ? '#00d4ff' : '#ffb703';
+        const badgeIcon = isRed ? '⏱️' : '📅';
 
         const div = document.createElement('div');
         div.className = 'holiday-item';
@@ -5210,7 +5365,7 @@
         };
         div.innerHTML = `
           <div style="display:flex; align-items:center; gap:6px; overflow:hidden; min-width:0;">
-            <span style="font-family:var(--font-mono); font-size:0.75rem; color:#ffb703; font-weight:700; white-space:nowrap; flex-shrink:0;">📅 ${fechaDisplay}</span>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:${badgeColor}; font-weight:700; white-space:nowrap; flex-shrink:0;">${badgeIcon} ${fechaDisplay}</span>
             <span style="font-family:var(--font-engraved); font-size:0.72rem; color:#e0e4eb; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${motivo}">${motivo}</span>
           </div>
           <button onclick="eliminarFestivo('${fecha}')" title="Eliminar excepción" style="background:transparent; border:none; color:#ff5c5c; cursor:pointer; font-size:0.85rem; padding:2px 4px; font-weight:bold; flex-shrink:0;">✕</button>
@@ -5263,7 +5418,9 @@
       const todayWeekday = String((new Date().getDay() + 6) % 7);
       const todayCfg = configState.dias_config ? configState.dias_config[todayWeekday] : null;
       let horaSugerida = "16:30";
-      if (todayCfg && todayCfg.salida_1) {
+      if (configState.jornada_reducida_hoy && configState.jornada_reducida_hoy.salida) {
+        horaSugerida = configState.jornada_reducida_hoy.salida;
+      } else if (todayCfg && todayCfg.salida_1) {
         horaSugerida = todayCfg.partido && todayCfg.salida_2 ? todayCfg.salida_2 : todayCfg.salida_1;
       }
       document.getElementById('modalInputSalida').value = horaSugerida;

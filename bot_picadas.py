@@ -141,9 +141,24 @@ def get_festivo_info(fecha_str: str, cfg: Dict[str, Any]) -> Optional[Dict[str, 
     festivos = cfg.get("festivos", [])
     for f in festivos:
         if isinstance(f, str) and f == fecha_str:
-            return {"fecha": f, "motivo": "Día festivo / Excepción"}
+            return {"fecha": f, "motivo": "Día festivo / Excepción", "tipo": "festivo"}
         elif isinstance(f, dict) and f.get("fecha") == fecha_str:
-            return {"fecha": f.get("fecha"), "motivo": f.get("motivo") or "Día festivo / Excepción"}
+            if f.get("tipo") == "reducida":
+                continue
+            return {"fecha": f.get("fecha"), "motivo": f.get("motivo") or "Día festivo / Excepción", "tipo": "festivo"}
+    return None
+
+def get_jornada_reducida_info(fecha_str: str, cfg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    festivos = cfg.get("festivos", [])
+    for f in festivos:
+        if isinstance(f, dict) and f.get("fecha") == fecha_str and f.get("tipo") == "reducida":
+            return {
+                "fecha": f.get("fecha"),
+                "motivo": f.get("motivo") or "Jornada reducida",
+                "tipo": "reducida",
+                "entrada": f.get("entrada") or "07:30",
+                "salida": f.get("salida") or "15:30",
+            }
     return None
 
 def load_config() -> Dict[str, Any]:
@@ -259,20 +274,27 @@ def calcular_proxima_accion() -> Optional[Dict[str, Any]]:
 
             weekday_str = str(target_date.weekday())
             day_cfg = dias_cfg.get(weekday_str, {})
-            if not day_cfg.get("activo"):
-                continue
+            reducida = get_jornada_reducida_info(target_date_str, cfg)
 
             slots = []
-            if day_cfg.get("entrada_1"):
-                slots.append((day_cfg["entrada_1"], "entrada", "Tramo 1 - Entrada"))
-            if day_cfg.get("salida_1"):
-                slots.append((day_cfg["salida_1"], "salida", "Tramo 1 - Salida"))
+            if reducida:
+                if reducida.get("entrada"):
+                    slots.append((reducida["entrada"], "entrada", "Jornada reducida - Entrada"))
+                if reducida.get("salida"):
+                    slots.append((reducida["salida"], "salida", "Jornada reducida - Salida"))
+            else:
+                if not day_cfg.get("activo"):
+                    continue
+                if day_cfg.get("entrada_1"):
+                    slots.append((day_cfg["entrada_1"], "entrada", "Tramo 1 - Entrada"))
+                if day_cfg.get("salida_1"):
+                    slots.append((day_cfg["salida_1"], "salida", "Tramo 1 - Salida"))
 
-            if day_cfg.get("partido"):
-                if day_cfg.get("entrada_2"):
-                    slots.append((day_cfg["entrada_2"], "entrada", "Tramo 2 - Entrada"))
-                if day_cfg.get("salida_2"):
-                    slots.append((day_cfg["salida_2"], "salida", "Tramo 2 - Salida"))
+                if day_cfg.get("partido"):
+                    if day_cfg.get("entrada_2"):
+                        slots.append((day_cfg["entrada_2"], "entrada", "Tramo 2 - Entrada"))
+                    if day_cfg.get("salida_2"):
+                        slots.append((day_cfg["salida_2"], "salida", "Tramo 2 - Salida"))
 
             slots.sort(key=lambda x: x[0])
             day_name = day_cfg.get("nombre", f"Día {weekday_str}")
@@ -342,22 +364,29 @@ def scheduler_worker():
                     save_config(cfg)
                     continue
 
-            # B. Horario recurrente del día de hoy
+            # B. Horario recurrente del día de hoy (o jornada reducida si aplica)
             if cfg.get("auto_enabled"):
                 dias_cfg = cfg.get("dias_config", {})
                 day_cfg = dias_cfg.get(weekday_str, {})
-                if day_cfg.get("activo"):
+                reducida_hoy = get_jornada_reducida_info(today, cfg)
+                if reducida_hoy or day_cfg.get("activo"):
                     tipo = day_cfg.get("tipo", "Cliente")
 
-                    slots_to_check = [
-                        ("entrada_1", "entrada", day_cfg.get("entrada_1")),
-                        ("salida_1", "salida", day_cfg.get("salida_1")),
-                    ]
-                    if day_cfg.get("partido"):
-                        slots_to_check.extend([
-                            ("entrada_2", "entrada", day_cfg.get("entrada_2")),
-                            ("salida_2", "salida", day_cfg.get("salida_2")),
-                        ])
+                    if reducida_hoy:
+                        slots_to_check = [
+                            ("red_entrada", "entrada", reducida_hoy.get("entrada")),
+                            ("red_salida", "salida", reducida_hoy.get("salida")),
+                        ]
+                    else:
+                        slots_to_check = [
+                            ("entrada_1", "entrada", day_cfg.get("entrada_1")),
+                            ("salida_1", "salida", day_cfg.get("salida_1")),
+                        ]
+                        if day_cfg.get("partido"):
+                            slots_to_check.extend([
+                                ("entrada_2", "entrada", day_cfg.get("entrada_2")),
+                                ("salida_2", "salida", day_cfg.get("salida_2")),
+                            ])
 
                     for slot_id, action, slot_time in slots_to_check:
                         if slot_time and hhmm == slot_time:
@@ -797,7 +826,7 @@ def ejecutar_fichaje_api(accion: str, tipo_fichaje: str = "Cliente", retry_if_co
 # -------------------------------------------------------------
 # 2.5. AUTO-ACTUALIZACIÓN DESDE GITHUB RELEASES
 # -------------------------------------------------------------
-APP_VERSION = "1.5.2"
+APP_VERSION = "1.5.3"
 GITHUB_REPO = "snolls/Bot-Picadas"
 
 def get_github_token() -> Optional[str]:
@@ -1241,6 +1270,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
             cfg = load_config()
             today_str = datetime.datetime.now().strftime("%Y-%m-%d")
             cfg["festivo_hoy"] = get_festivo_info(today_str, cfg)
+            cfg["jornada_reducida_hoy"] = get_jornada_reducida_info(today_str, cfg)
             cfg["proxima_accion"] = calcular_proxima_accion()
             self._send_json({"status": "success", "config": cfg})
             return
@@ -1336,6 +1366,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
             save_config(cfg)
             today_str = datetime.datetime.now().strftime("%Y-%m-%d")
             cfg["festivo_hoy"] = get_festivo_info(today_str, cfg)
+            cfg["jornada_reducida_hoy"] = get_jornada_reducida_info(today_str, cfg)
             cfg["proxima_accion"] = calcular_proxima_accion()
             self._send_json({"status": "success", "config": cfg})
             return
@@ -1401,13 +1432,28 @@ class WebAppHandler(BaseHTTPRequestHandler):
                 for item in imported["festivos"]:
                     fecha = ""
                     motivo = "Festivo"
+                    tipo_item = "festivo"
+                    entrada_item = None
+                    salida_item = None
                     if isinstance(item, dict):
                         fecha = str(item.get("fecha", "")).strip()
-                        motivo = str(item.get("motivo", "Festivo")).strip() or "Festivo"
+                        tipo_item = "reducida" if item.get("tipo") == "reducida" else "festivo"
+                        default_motivo = "Jornada reducida" if tipo_item == "reducida" else "Festivo"
+                        motivo = str(item.get("motivo", default_motivo)).strip() or default_motivo
+                        if tipo_item == "reducida":
+                            e_val = str(item.get("entrada", "07:30")).strip()
+                            s_val = str(item.get("salida", "15:30")).strip()
+                            entrada_item = e_val if re.match(r"^\d{2}:\d{2}$", e_val) else "07:30"
+                            salida_item = s_val if re.match(r"^\d{2}:\d{2}$", s_val) else "15:30"
                     elif isinstance(item, str):
                         fecha = item.strip()
                     if re.match(r"^\d{4}-\d{2}-\d{2}$", fecha):
-                        by_date[fecha] = {"fecha": fecha, "motivo": motivo[:80]}
+                        entry = {"fecha": fecha, "motivo": motivo[:80]}
+                        if tipo_item == "reducida":
+                            entry["tipo"] = "reducida"
+                            entry["entrada"] = entrada_item
+                            entry["salida"] = salida_item
+                        by_date[fecha] = entry
                 cfg["festivos"] = [by_date[d] for d in sorted(by_date.keys())]
                 imported_festivos = len(cfg["festivos"])
 
@@ -1415,6 +1461,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
             save_config(cfg)
             today_str = datetime.datetime.now().strftime("%Y-%m-%d")
             cfg["festivo_hoy"] = get_festivo_info(today_str, cfg)
+            cfg["jornada_reducida_hoy"] = get_jornada_reducida_info(today_str, cfg)
             cfg["proxima_accion"] = calcular_proxima_accion()
             self._send_json({
                 "status": "success",

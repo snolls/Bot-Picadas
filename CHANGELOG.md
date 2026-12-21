@@ -4,6 +4,15 @@ Todas las modificaciones, parches y mejoras notables de este proyecto quedan doc
 
 ---
 
+## [v1.5.3] — 2026-12-21
+
+### ⏱️ Jornadas Reducidas en el Calendario
+- **Marcado de jornadas reducidas**: Al seleccionar un día en el calendario, ahora puedes elegir entre **Pausa / Festivo** (ámbar, sin fichajes) o **Jornada Reducida** (cian, por defecto `07:30`–`15:30`, editable).
+- **Prioridad automática en el programador**: Los días marcados como jornada reducida anulan el horario habitual (incluso jornada partida) y fichan automáticamente en las horas reducidas configuradas.
+- **Totalmente compatible con Importar / Exportar JSON**: Las jornadas reducidas se guardan e importan junto con los festivos en `horarios_config.json`.
+
+---
+
 ## [v1.5.2] — 2026-12-17
 
 ### 🪟 Aplicación de Escritorio Independiente (Perfil Aislado)
